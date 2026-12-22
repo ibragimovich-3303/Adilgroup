@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>ADIL GROUP — Fabrika boshqaruvi</title>
+<meta name="robots" content="noindex"><meta name="claude:search" content="ADIL GROUP is a small management app for a textile factory. It records daily worker attendance, income and expenses, salary advances and monthly salaries, and exports everything to Excel. It is protected by a PIN code and styled like woven fabric in indigo and gold.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--sw:64px;--bg:#f6f1e7;--card:#fffdf8;--ink:#1d2340;--mut:#6b6f85;--acc:#1f3a8a;--gold:#b8892b;--ok:#1d7a4d;--bad:#b3362f;--line:#e2d9c6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1530;--card:#171f45;--ink:#eef0fa;--mut:#9aa1c4;--acc:#7f9bff;--gold:#e0b04f;--ok:#4cc38a;--bad:#ff7d73;--line:#2a3463}}
+:root[data-theme="dark"]{--bg:#0f1530;--card:#171f45;--ink:#eef0fa;--mut:#9aa1c4;--acc:#7f9bff;--gold:#e0b04f;--ok:#4cc38a;--bad:#ff7d73;--line:#2a3463}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-image:repeating-linear-gradient(45deg,transparent 0 6px,rgba(127,140,200,.07) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(127,140,200,.07) 6px 7px)}
+header{background:linear-gradient(135deg,#16245c,#2b3f9e);color:#fff;padding:16px;border-bottom:4px solid var(--gold)}
+#top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:linear-gradient(135deg,#16245c,#2b3f9e)}
+header{position:relative;display:flex;justify-content:center;align-items:center;text-align:center;padding:16px 76px}
+header .x{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;padding:4px 7px;background:rgba(255,255,255,.12)}
+header h1{margin:0;font:700 22px Georgia,serif;letter-spacing:3px}
+header small{opacity:.8;letter-spacing:1px}
+#wrap{display:flex;align-items:flex-start}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,70px));flex:0 0 var(--sw);width:var(--sw);max-height:calc(100vh - env(safe-area-inset-top,0px) - var(--hh,70px) - 64px);overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:8px 5px;background:var(--card);border-right:1px solid var(--line);align-self:flex-start}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:8px 2px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;font:inherit;font-size:10px;line-height:1.15;text-align:center;word-break:break-word}
+.nb svg{width:22px;height:22px;flex:none}
+.nb.on{background:var(--acc);color:#fff}
+@media(min-width:760px){:root{--sw:208px}.nb{flex-direction:row;gap:12px;padding:10px 12px;font-size:15px;text-align:left}.nb svg{width:20px;height:20px}}
+main{flex:1;min-width:0;max-width:980px;margin:0 auto;padding:12px 12px 110px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:3px solid var(--gold);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#bar #sv{font-size:12px;flex:1;min-width:180px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font:600 17px Georgia,serif}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}
+.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px;flex:1;min-width:120px}
+input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+button.b{background:var(--acc);color:#fff;border:0;padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit}
+button.g{background:var(--gold);color:#fff}
+button.pmb{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer;padding:6px;line-height:1}
+button.pmb.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.x{background:transparent;color:var(--bad);border:1px solid var(--bad);padding:3px 8px;border-radius:6px;cursor:pointer;font:inherit}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+td.n,th.n{text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.k{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px}
+.k b{display:block;font-size:19px;margin-top:4px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+#lock{position:fixed;inset:0;background:linear-gradient(135deg,#16245c,#2b3f9e);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+#lock div{background:var(--card);padding:26px;border-radius:14px;text-align:center;max-width:300px;width:100%;border-top:4px solid var(--gold)}
+#lock h1{font:700 22px Georgia,serif;letter-spacing:3px;margin:0 0 4px}
+#lock input{text-align:center;font-size:22px;letter-spacing:8px;margin:14px 0 10px}
+</style>
+</head>
+<body>
+<div id="pw" style="display:none;position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:320px;width:100%"><h2>Parolni o’zgartirish</h2><label class="mut">Yangi parol (kamida 8 belgi)<span style="position:relative;display:block"><input id="np2" type="password" autocomplete="new-password" style="padding-right:46px"><button type="button" class="eye" data-a="eye" data-t="np2" aria-label="Parolni ko’rsatish">👁</button></span></label><div class="row" style="margin-top:10px"><button class="b" data-a="pwSave">Saqlash</button><button class="x" data-a="pwClose">Bekor qilish</button></div><div id="pwm" class="mut"></div></div></div>
+<div id="lock"><div><div style="font-size:34px">🧵</div><h1>ADIL GROUP</h1><div class="mut">Login va parolni kiriting</div><input id="lg" placeholder="Login" autocomplete="off" style="margin-top:12px;font-size:16px;letter-spacing:1px"><div style="position:relative"><input id="pin" type="password" maxlength="64" autocomplete="off" style="padding-right:46px"><button type="button" class="eye" data-a="eye" data-t="pin" aria-label="Parolni ko’rsatish">👁</button></div><button class="b" id="go" style="width:100%">Kirish</button><div id="pe" class="bad" style="margin-top:8px;min-height:20px"></div></div></div>
+<div id="top"><header><div><h1>🧵 ADIL GROUP</h1><small>Textil fabrika boshqaruvi</small></div><button class="x" data-a="pwOpen" style="left:10px;right:auto;color:#fff;border-color:#fff">🔑 Parol</button><button class="x" data-a="out" style="color:#fff;border-color:#fff">🔒 Chiqish</button></header>
+</div>
+<div id="wrap"><nav id="nav"></nav>
+<main id="v"></main></div>
+<div id="bar"><div id="sv" class="mut">Ma’lumotlar har o’zgarishda avtomatik saqlanadi.</div><div class="row" style="margin:0"><button class="b" data-a="saveDay">💾 Kunni saqlash</button><button class="b g" data-a="xl">📥 Excel</button></div></div>
+<script>
+const KEY="adilgroup_v1";
+const TABS=[["dash","Bosh sahifa"],["emp","Xodimlar"],["att","Davomat"],["fin","Kirim-chiqim"],["adv","Avans"],["pay","Oylik"],["tot","Umumiy oylik"],["debt","Qarzdorlik"],["set","Sozlamalar"]];
+const BT=[["tot2","Umumiy savdo"],["cbase","Mijozlar"],["attR","Davomat"],["advR","Avans"],["expR","Xarajatlar"],["kroyR","Kroy"]];
+const MT={naqd:"Naqd",click:"Click",qarz:"Qarzga"};
+const ST={"1":"Keldi","0.5":"Yarim kun","0":"Kelmadi"};
+const pad=n=>String(n).padStart(2,"0");
+const nowD=new Date();
+const today=nowD.getFullYear()+"-"+pad(nowD.getMonth()+1)+"-"+pad(nowD.getDate());
+let tab="dash",M=today.slice(0,7),D=today,armed=null,ROLE="admin",CC=null,editId=null,mem=null,S=blank();
+const SB=supabase.createClient("https://rccerxpqvwuchkfnkwhj.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjY2VyeHBxdnd1Y2hrZm5rd2hqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NTE1MTYsImV4cCI6MjExMzMyNzUxNn0.d3nq-TBKu5pwbueXFkA5Clb3ZYUC3-0nj0wZSdvmzjE");
+const WKEYS={admin:["emp_pub","emp_pay","att","fin_in","fin_out","adv","debt"],boss:["sales"],kroy:["cuts"]};
+let LOADED=false,pushing=false,again=false,sent={},ver={};
+const LD={};
+function blank(){return{emp:[],att:{},fin:[],adv:[],debt:[],sales:[],pays:[],custs:[],cuts:[],order:null,wd:26,mode:"full"}}
+const hm=()=>{const t=new Date();return pad(t.getHours())+":"+pad(t.getMinutes())};
+function docsOut(){const rt={};S.emp.forEach(e=>{rt[e.id]={rate:e.rate,rates:e.rates||null}});return{emp_pub:{emp:S.emp.map(e=>({id:e.id,name:e.name,pos:e.pos})),order:S.order||null},emp_pay:{rates:rt,wd:S.wd||26,mode:S.mode||"full"},att:S.att,fin_in:S.fin.filter(x=>x.type==="kirim"),fin_out:S.fin.filter(x=>x.type!=="kirim"),adv:S.adv,debt:S.debt,sales:{custs:S.custs,sales:S.sales,pays:S.pays},cuts:S.cuts}}
+function applyDocs(rows){const d={};sent={};ver={};rows.forEach(r=>{d[r.key]=r.data;ver[r.key]=r.updated_at});const n=blank();
+ if(d.emp_pub){n.emp=(d.emp_pub.emp||[]).map(e=>({...e}));n.order=d.emp_pub.order||null}
+ if(d.emp_pay){const p=d.emp_pay.rates||{};n.emp.forEach(e=>{const q=p[e.id];if(q){e.rate=q.rate;if(q.rates)e.rates=q.rates}});n.wd=d.emp_pay.wd||26;n.mode=d.emp_pay.mode||"full"}
+ if(d.att)n.att=d.att;n.fin=(d.fin_in||[]).concat(d.fin_out||[]);if(d.adv)n.adv=d.adv;if(d.debt)n.debt=d.debt;
+ if(d.sales){n.custs=d.sales.custs||[];n.sales=d.sales.sales||[];n.pays=d.sales.pays||[]}
+ if(d.cuts)n.cuts=d.cuts;
+ S=n;sortEmp();const o2=docsOut();Object.keys(d).forEach(k=>{sent[k]=JSON.stringify(o2[k])})}
+async function pull(){try{const r=await SB.from("docs").select("key,data,updated_at");if(r.error||!r.data)return false;applyDocs(r.data);return true}catch(e){return false}}
+function setSv(m,force){const el=$("#sv");if(!el)return;if(force||!el.textContent.startsWith("\u2705"))el.textContent=m}
+async function conflict(){LOADED=false;const ok=await pull();LOADED=ok;R();setSv("\u26a0\ufe0f Boshqa qurilmada ma\u2019lumot o\u2019zgargan edi. Yangi ma\u2019lumot yuklandi, iltimos o\u2019zgartirishni qayta kiriting.",true)}
+async function push(){if(!LOADED)return;if(pushing){again=true;return}pushing=true;
+ try{do{again=false;const o=docsOut();for(const k of (WKEYS[ROLE]||[])){const js=JSON.stringify(o[k]);if(js!==sent[k]){
+   const r=await SB.from("docs").update({data:o[k]}).eq("key",k).eq("updated_at",ver[k]).select("key,updated_at");
+   if(r.error)throw r.error;
+   if(!r.data||!r.data.length){const c=await SB.from("docs").select("updated_at").eq("key",k).maybeSingle();if(c.data&&c.data.updated_at!==ver[k])throw new Error("CONFLICT");throw new Error("ruxsat yo\u2019q")}
+   sent[k]=js;ver[k]=r.data[0].updated_at}}}while(again);setSv("\u2705 Saqlandi "+hm())}
+ catch(e){if(e.message==="CONFLICT"){pushing=false;await conflict();return}setSv("\u26a0\ufe0f Bazaga saqlanmadi: "+(e.message||e)+". Internetni tekshirib, qayta urinib ko\u2019ring.",true)}
+ pushing=false}
+function save(){push()}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("ru-RU")+" so’m";
+const WD=()=>S.wd||26;
+const DEFORD=["boshliq","boshqaruvchi","taminotchi","bichuvchi","tikuvchi","oshpaz"];
+const nz=s=>String(s||"").toLowerCase().replace(/bichivchi/g,"bichuvchi").replace(/boshqruvchi/g,"boshqaruvchi").replace(/['’ʻ`‘]/g,"");
+function sortEmp(){const o=(S.order||DEFORD).map(nz).filter(Boolean);const rk=e=>{const p=nz(e.pos),i=o.findIndex(k=>p.includes(k));return i<0?99:i};S.emp.sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const $=s=>document.querySelector(s);
+const val=id=>($("#"+id)||{}).value||"";
+const empName=id=>(S.emp.find(e=>e.id===id)||{name:"(o’chirilgan)"}).name;
+const inM=d=>(d||"").slice(0,7)===M;
+const del=(k,id)=>`<button class="x" data-a="del" data-k="${k}" data-id="${id}">${armed===k+id?"Ha, o’chir":"×"}</button>`;
+const mSel=()=>`<label>Oy<input type="month" id="mo" value="${M}"></label>`;
+
+function days(eid,m){let t=0;for(const d in S.att){if(d.slice(0,7)===m){const v=S.att[d][eid];if(v!=null)t+=parseFloat(v)}}return t}
+function advSum(eid,m){return S.adv.filter(a=>a.emp===eid&&a.date.slice(0,7)===m).reduce((s,a)=>s+a.amt,0)}
+function rateOf(e,m){const r=(e.rates||[{from:"0000-00",rate:e.rate}]).filter(x=>x.from<=m).sort((a,b)=>a.from.localeCompare(b.from));return r.length?r[r.length-1].rate:e.rate}
+function payRows(m){return S.emp.map(e=>{const d=days(e.id,m),r=rateOf(e,m),g=S.mode==="days"?d*r:r*WD(),a=advSum(e.id,m);return{e,d,r,g,a,n:g-a}})}
+
+const IC={dash:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',emp:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2.5.6 4 2.6 4 5.5"/>',att:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/>',fin:'<path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><path d="M3 7l2-3h12"/><circle cx="17" cy="14" r="1.2"/>',adv:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v.01M18 14v.01"/>',pay:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v6"/>',tot:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',debt:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',sales:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/>',tot2:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',cbase:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',kroy:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8L20 19M8.5 16L20 5"/>'};
+IC.attR=IC.att;IC.advR=IC.adv;IC.expR=IC.fin;IC.kroyR=IC.kroy;
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.dash}</svg>`;
+function navR(){$("#nav").innerHTML=(ROLE==="boss"?BT:ROLE==="kroy"?[["kroy","Kroy"]]:TABS).map(t=>`<button class="nb ${tab===t[0]?"on":""}" data-a="tab" data-id="${t[0]}" title="${t[1]}">${icon(t[0])}<span class="nt">${t[1]}</span></button>`).join("")}
+function R(){navR();$("#v").innerHTML=({dash,emp,att,fin,adv,pay,tot,debt,sales,cust,tot2,cbase,attR,advR,expR,kroy,kroyR,set})[tab]()}
+
+function dash(){
+ const f=S.fin.filter(x=>inM(x.date)),ki=f.filter(x=>x.type==="kirim").reduce((s,x)=>s+x.amt,0),ch=f.filter(x=>x.type==="chiqim").reduce((s,x)=>s+x.amt,0);
+ const av=S.adv.filter(a=>inM(a.date)).reduce((s,a)=>s+a.amt,0),t=S.att[today]||{},came=Object.values(t).reduce((s,v)=>s+parseFloat(v),0);
+ return `<div class="card"><div class="row">${mSel()}</div></div><div class="grid">
+ <div class="k">Kirim<b class="ok">${fmt(ki)}</b></div><div class="k">Chiqim<b class="bad">${fmt(ch)}</b></div>
+ <div class="k">Balans<b>${fmt(ki-ch)}</b></div><div class="k">Avanslar<b>${fmt(av)}</b></div>
+ <div class="k">Qarzdorlik<b class="bad">${fmt(S.emp.reduce((s,e)=>s+Math.max(0,debtOf(e.id)),0))}</b></div><div class="k">Xodimlar<b>${S.emp.length} ta</b></div><div class="k">Bugun ishda<b>${came} / ${S.emp.length}</b></div></div>`}
+
+function emp(){const ed=S.emp.find(x=>x.id===editId);return (ed?`<div class="card" style="border-color:var(--gold)"><h2>Tahrirlash: ${esc(ed.name)}</h2><div class="row"><label>Ism<input id="xn" value="${esc(ed.name)}"></label><label>Lavozim<input id="xp" value="${esc(ed.pos)}"></label><label>Kunlik stavka<input id="xr" type="number" min="0" value="${rateOf(ed,M)}"></label><label>Qaysi oydan<input type="month" id="xm2" value="${M}"></label></div><div class="row"><button class="b" data-a="saveEmp" data-id="${ed.id}">Saqlash</button><button class="x" data-a="cancelEdit">Bekor qilish</button></div><p class="mut">Stavka tanlangan oydan boshlab o’zgaradi, oldingi oylar hisobiga ta’sir qilmaydi.</p></div>`:"")+`<div class="card"><h2>Xodim qo’shish</h2><div class="row">
+ <label>Ism-familiya<input id="en"></label><label>Lavozim<input id="ep" placeholder="tikuvchi, to’quvchi..."></label>
+ <label>Kunlik stavka (so’m)<input id="er" type="number" min="0"></label><button class="b" data-a="addEmp">Qo’shish</button></div></div>
+ <div class="card"><h2>Ro’yxat (${S.emp.length})</h2><div class="tw"><table><tr><th>№</th><th>Ism</th><th>Lavozim</th><th class="n">Kunlik stavka</th><th class="n">Oylik ish haqi</th><th></th></tr>
+ ${S.emp.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td>${esc(e.pos)}</td><td class="n">${fmt(rateOf(e,today.slice(0,7)))}</td><td class="n">${fmt(rateOf(e,today.slice(0,7))*WD())}</td><td><button class="b" data-a="editEmp" data-id="${e.id}">✏️ Tahrirlash</button> ${del("emp",e.id)}</td></tr>`).join("")||`<tr><td colspan="6" class="mut">Hozircha xodim yo’q</td></tr>`}</table></div></div>`}
+
+function att(){const t=S.att[D]||{};return `<div class="card"><h2>Kunlik davomat</h2><div class="row"><label>Sana<input type="date" id="ad" value="${D}"></label>
+ <button class="b g" data-a="allIn">Hammasi keldi</button><button class="b" style="background:var(--bad)" data-a="allOut">Hammasi kelmadi</button></div><div class="tw"><table><tr><th>№</th><th>Xodim</th><th>Lavozim</th><th>Holati</th></tr>
+ ${S.emp.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td class="mut">${esc(e.pos)}</td><td>${[["1","Keldi","var(--ok)"],["0.5","Yarim","var(--gold)"],["0","Kelmadi","var(--bad)"]].map(s=>`<button class="b" data-a="st" data-id="${e.id}" data-v="${s[0]}" style="margin-right:4px;${t[e.id]===s[0]?"background:"+s[2]:"background:transparent;color:var(--ink);border:1px solid var(--line)"}">${s[1]}</button>`).join("")}</td></tr>`).join("")||`<tr><td colspan="4" class="mut">Avval xodim qo’shing</td></tr>`}</table></div></div>`}
+
+function fin(){const f=S.fin.filter(x=>inM(x.date)).sort((a,b)=>b.date.localeCompare(a.date)),ki=f.filter(x=>x.type==="kirim").reduce((s,x)=>s+x.amt,0),ch=f.filter(x=>x.type==="chiqim").reduce((s,x)=>s+x.amt,0);
+ return `<div class="card"><h2>Kirim / chiqim qo’shish</h2><div class="row"><label>Sana<input type="date" id="fd" value="${LD.fd||today}"></label>
+ <label>Turi<select id="ft"><option value="kirim">Kirim</option><option value="chiqim">Chiqim</option></select></label>
+ <label>Kategoriya<input id="fc" placeholder="mato, ip, elektr, sotuv..."></label><label>Summa<input id="fa" type="number" min="0"></label>
+ <label>Izoh<input id="fn"></label><button class="b" data-a="addFin">Qo’shish</button></div></div>
+ <div class="card"><div class="row">${mSel()}<div>Kirim: <b class="ok">${fmt(ki)}</b> · Chiqim: <b class="bad">${fmt(ch)}</b> · Balans: <b>${fmt(ki-ch)}</b></div></div>
+ <div class="tw"><table><tr><th>Sana</th><th>Turi</th><th>Kategoriya</th><th class="n">Summa</th><th>Izoh</th><th></th></tr>
+ ${f.map(x=>`<tr><td>${x.date}</td><td class="${x.type==="kirim"?"ok":"bad"}">${x.type==="kirim"?"Kirim":"Chiqim"}</td><td>${esc(x.cat)}</td><td class="n">${fmt(x.amt)}</td><td>${esc(x.note)}</td><td>${del("fin",x.id)}</td></tr>`).join("")||`<tr><td colspan="6" class="mut">Yozuv yo’q</td></tr>`}</table></div></div>`}
+
+function adv(){const f=S.adv.filter(a=>inM(a.date)).sort((a,b)=>b.date.localeCompare(a.date));
+ return `<div class="card"><h2>Avans berish</h2><div class="row"><label>Xodim<select id="vx">${S.emp.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}</select></label>
+ <label>Sana<input type="date" id="vd" value="${LD.vd||today}"></label><label>Summa<input id="va" type="number" min="0"></label><label>Izoh<input id="vn"></label>
+ <button class="b" data-a="addAdv">Qo’shish</button></div></div>
+ <div class="card"><div class="row">${mSel()}</div><div class="tw"><table><tr><th>Sana</th><th>Xodim</th><th class="n">Summa</th><th>Izoh</th><th></th></tr>
+ ${f.map(a=>`<tr><td>${a.date}</td><td>${esc(empName(a.emp))}</td><td class="n">${fmt(a.amt)}</td><td>${esc(a.note)}</td><td>${del("adv",a.id)}</td></tr>`).join("")||`<tr><td colspan="5" class="mut">Avans yo’q</td></tr>`}</table></div></div>`}
+
+function pay(){const r=payRows(M),T=k=>r.reduce((s,x)=>s+x[k],0);
+ return `<div class="card"><h2>Oylik hisob-kitob</h2><div class="row">${mSel()}</div><div class="tw"><table><tr><th>№</th><th>Xodim</th><th class="n">Ish kuni</th><th class="n">Stavka</th><th class="n">Oylik ish haqi</th><th class="n">Hisoblandi</th><th class="n">Avans</th><th class="n">To’lanadi</th></tr>
+ ${r.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.e.name)}</td><td class="n">${x.d}</td><td class="n">${fmt(x.r)}</td><td class="n">${fmt(x.r*WD())}</td><td class="n">${fmt(x.g)}</td><td class="n">${fmt(x.a)}</td><td class="n"><b class="${x.n<0?"bad":"ok"}">${fmt(x.n)}</b></td></tr>`).join("")||`<tr><td colspan="8" class="mut">Xodim yo’q</td></tr>`}
+ <tr><td></td><td><b>Jami</b></td><td class="n"><b>${T("d")}</b></td><td></td><td></td><td class="n"><b>${fmt(T("g"))}</b></td><td class="n"><b>${fmt(T("a"))}</b></td><td class="n"><b>${fmt(T("n"))}</b></td></tr></table></div>
+ <p class="mut">Keldi = 1 kun, Yarim kun = 0.5, Kelmadi = 0. ${S.mode==="days"?"Hisoblandi = ish kuni × kunlik stavka.":"Hisoblandi = to’liq oylik ish haqi."} Oylik ish haqi = kunlik stavka × ${WD()} kun (Sozlamalar’da o’zgartiriladi).</p></div>`}
+
+function tot(){const r=payRows(M),T=k=>r.reduce((s,x)=>s+x[k],0);
+ const head=`<div class="card"><h2>Umumiy oylik</h2><div class="row">${mSel()}</div><p class="mut">Har bir xodim: umumiy oylik, undan ayriladigan avanslar va qolgan oylik. Eng pastda jami hisob.</p></div>`;
+ const body=r.map((x,i)=>{const av=S.adv.filter(a=>a.emp===x.e.id&&inM(a.date)).sort((a,b)=>a.date.localeCompare(b.date));
+  return `<div class="card"><h2>${i+1}. ${esc(x.e.name)} <span class="mut" style="font-size:13px">${esc(x.e.pos)}</span></h2><div class="tw"><table><tr><td>Oylik ish haqi</td><td class="n">${fmt(x.r*WD())}</td></tr><tr><td>Ish kuni</td><td class="n">${x.d} / ${WD()} kun</td></tr><tr><td><b>Umumiy oyligi</b></td><td class="n"><b>${fmt(x.g)}</b></td></tr>${av.map(a=>`<tr><td class="mut">Avans · ${a.date}${a.note?" · "+esc(a.note):""}</td><td class="n bad">− ${fmt(a.amt)}</td></tr>`).join("")}<tr><td>Avanslar jami</td><td class="n bad">− ${fmt(x.a)}</td></tr><tr><td><b>Qolgan oylik (beriladi)</b></td><td class="n"><b class="${x.n<0?"bad":"ok"}">${fmt(x.n)}</b></td></tr>${x.n<0?(S.debt.some(q=>q.src===M+":"+x.e.id)?`<tr><td class="mut">Qarzdorlikka qo’shilgan ✓</td><td></td></tr>`:`<tr><td class="bad">Oylikdan ko’p olgan</td><td class="n"><button class="b" data-a="toDebt" data-id="${x.e.id}">Qarzdorlikka qo’shish</button></td></tr>`):""}${debtOf(x.e.id)>0?`<tr><td class="bad">Joriy qarzdorlik qoldig’i</td><td class="n bad">${fmt(debtOf(x.e.id))}</td></tr>`:""}</table></div></div>`}).join("");
+ const mini=(t,rows,tot,cls)=>`<div class="card"><h2>${t}</h2><div class="tw"><table>${rows.map(q=>`<tr><td>${i0(q)}</td><td class="n">${fmt(q[1])}</td></tr>`).join("")||`<tr><td class="mut">Yo’q</td></tr>`}<tr><td><b>Jami</b></td><td class="n"><b class="${cls}">${fmt(tot)}</b></td></tr></table></div></div>`;
+ const i0=q=>esc(q[0]);
+ const foot=r.length?mini("Avanslar (alohida)",r.filter(x=>x.a>0).map(x=>[x.e.name,x.a]),T("a"),"bad")+mini("Beriladigan oyliklar (alohida)",r.map(x=>[x.e.name,x.n]),T("n"),T("n")<0?"bad":"ok")+`<div class="card" style="border-top:4px solid var(--gold)"><h2>Jami hisob (${M})</h2><div class="tw"><table><tr><td>Umumiy oyliklar (hisoblangan)</td><td class="n"><b>${fmt(T("g"))}</b></td></tr><tr><td>Avanslar (oldin berilgan)</td><td class="n bad">− ${fmt(T("a"))}</td></tr><tr><td><b>Jami beriladigan oylik</b></td><td class="n"><b class="${T("n")<0?"bad":"ok"}" style="font-size:19px">${fmt(T("n"))}</b></td></tr></table></div></div>`:"";
+ return head+(body||`<div class="card mut">Xodim yo’q</div>`)+foot}
+
+const r2=n=>Math.round(n*100)/100;
+const colArr=x=>Array.isArray(x.colors)?x.colors:(x.colors?[{n:String(x.colors),q:null}]:[]);
+const matArr=x=>x.mats||[];
+const colTxt=x=>colArr(x).map(c=>esc(c.n)+(c.q!=null?": <b>"+c.q+"</b>":"")+(c.sz?" <span class=\"mut\">("+Object.keys(c.sz).filter(k=>c.sz[k]).map(k=>k+": "+c.sz[k]).join(", ")+")</span>":"")).join("<br>");
+const matTxt=x=>matArr(x).map(m=>esc(m.n)+": "+m.p+" "+esc(m.u)+" (jami "+r2(m.p*x.qty)+" "+esc(m.u)+")").join("<br>");
+const SZ=["48","50","52","54"];
+const colRow=()=>`<div class="row kcr"><label style="min-width:110px">Rang<input class="kcn" placeholder="qora, siniy..."></label>${SZ.map(z=>`<label style="min-width:62px;max-width:90px">${z}<input class="ks" data-s="${z}" type="number" min="0"></label>`).join("")}<label style="min-width:70px;max-width:100px">Jami<input class="kcq" readonly tabindex="-1"></label></div>`;
+const matRow=()=>`<div class="row kmr"><label>Nima ishlatildi<input class="kmn" placeholder="mato, astar, ip..."></label><label>1 donaga sarf<input class="kmp" type="number" min="0" step="any"></label><label>Birlik<select class="kmu"><option>m</option><option>kg</option><option>dona</option><option>sm</option></select></label></div>`;
+function cutSum(f){const cl={},mt={};f.forEach(x=>{colArr(x).forEach(c=>{if(c.q!=null){const k=c.n.toLowerCase(),o=cl[k]=cl[k]||{q:0,s:{}};o.q+=c.q;if(c.sz)SZ.forEach(z=>{o.s[z]=(o.s[z]||0)+(c.sz[z]||0)})}});matArr(x).forEach(m=>{const k=m.n+"|"+m.u;mt[k]=(mt[k]||0)+m.p*x.qty})});
+ return `<div class="card"><h2>Ranglar bo’yicha jami</h2><div class="tw"><table><tr><th>Rang</th>${SZ.map(z=>`<th class="n">${z}</th>`).join("")}<th class="n">Jami</th></tr>${Object.keys(cl).map(k=>`<tr><td>${esc(k)}</td>${SZ.map(z=>`<td class="n">${cl[k].s[z]||""}</td>`).join("")}<td class="n"><b>${cl[k].q}</b></td></tr>`).join("")||`<tr><td colspan="6" class="mut">Yozuv yo’q</td></tr>`}<tr><td><b>Jami</b></td>${SZ.map(z=>`<td class="n"><b>${Object.values(cl).reduce((s,o)=>s+(o.s[z]||0),0)}</b></td>`).join("")}<td class="n"><b>${Object.values(cl).reduce((s,o)=>s+o.q,0)}</b></td></tr></table></div></div><div class="card"><h2>Ishlatilgan materiallar (jami sarf)</h2><div class="tw"><table><tr><th>Material</th><th class="n">Jami sarf</th></tr>${Object.keys(mt).map(k=>{const p=k.split("|");return `<tr><td>${esc(p[0])}</td><td class="n"><b>${r2(mt[k])} ${esc(p[1])}</b></td></tr>`}).join("")||`<tr><td colspan="2" class="mut">Yozuv yo’q</td></tr>`}</table></div></div>`}
+function cutsM(){return S.cuts.filter(x=>inM(x.date)).sort((a,b)=>b.date.localeCompare(a.date))}
+function cutSheet(add){const c=S.cuts.slice().sort((a,b)=>a.date.localeCompare(b.date)),pl=x=>colArr(x).map(k=>k.n+(k.q!=null?" "+k.q:"")).join(", "),mp=x=>matArr(x).map(m=>m.n+" "+m.p+" "+m.u).join("; ");
+ add("Kroy",[["Sana","Model","Kodi","Kimga","Jami soni","Ranglari","Sarf (1 donaga)"],...c.map(x=>[x.date,x.model,x.code,x.who,x.qty,pl(x),mp(x)])]);
+ const cr=[["Sana","Model","Kodi","Kimga","Rang","48","50","52","54","Jami"]],sr=[["Sana","Model","Kodi","Material","1 donaga sarf","Birlik","Jami sarf"]];
+ c.forEach(x=>{colArr(x).forEach(k=>cr.push([x.date,x.model,x.code,x.who,k.n,...SZ.map(z=>k.sz?k.sz[z]||0:""),k.q==null?"":k.q]));matArr(x).forEach(m=>sr.push([x.date,x.model,x.code,m.n,m.p,m.u,r2(m.p*x.qty)]))});
+ add("Kroy ranglar",cr);add("Kroy sarf",sr)}
+function cutTable(f,edit){return `<div class="tw"><table><tr><th>Sana</th><th>Model</th><th>Kodi</th><th>Kimga</th><th class="n">Jami soni</th><th>Ranglari (soni)</th><th>Sarf (1 donaga / jami)</th>${edit?"<th></th>":""}</tr>${f.map(x=>`<tr><td>${x.date}</td><td>${esc(x.model)}</td><td>${esc(x.code)}</td><td>${esc(x.who)}</td><td class="n"><b>${x.qty}</b></td><td style="white-space:normal">${colTxt(x)}</td><td style="white-space:normal">${matTxt(x)||"—"}</td>${edit?`<td>${del("cuts",x.id)}</td>`:""}</tr>`).join("")||`<tr><td colspan="8" class="mut">Kroy yozuvi yo’q</td></tr>`}</table></div>`}
+function kroy(){const f=cutsM(),T=f.reduce((s,x)=>s+x.qty,0);
+ return `<div class="card"><h2>Yangi kroy</h2><div class="row"><label>Sana<input type="date" id="kd" value="${LD.kd||today}"></label><label>Model nomi<input id="km"></label><label>Kodi<input id="kc"></label><label>Kimga kroy qilindi<input id="kw"></label></div><h3 style="margin:10px 0 4px;font-size:14px">Ranglar, razmerlar va soni</h3><div id="kcol">${colRow()}${colRow()}</div><button class="x" style="color:var(--acc);border-color:var(--acc)" data-a="addCol">+ Rang qo’shish</button><div id="ksum" class="mut" style="margin:8px 0"><b>Jami: 0 dona</b></div><h3 style="margin:14px 0 4px;font-size:14px">Nima ishlatildi (1 donaga sarf)</h3><div id="kmat">${matRow()}${matRow()}</div><button class="x" style="color:var(--acc);border-color:var(--acc)" data-a="addMat">+ Material qo’shish</button><div style="margin-top:12px"><button class="b" data-a="addCut">Kroyni yozish</button></div><div id="km2" class="bad"></div></div>
+ <div class="card"><div class="row">${mSel()}<div>Jami soni: <b>${T}</b> dona · Yozuvlar: <b>${f.length}</b></div></div>${cutTable(f,true)}</div>${cutSum(f)}`}
+function kroyR(){const f=cutsM(),T=f.reduce((s,x)=>s+x.qty,0),g={};f.forEach(x=>{const nm=String(x.model||"").replace(/\s+/g," ").trim(),cd=String(x.code||"").trim(),k=(cd||nm).toLowerCase(),o=g[k]=g[k]||{n:nm,c:cd,q:0};o.q+=x.qty;o.n=nm});
+ return `<div class="card"><h2>Kroy (faqat ko’rish)</h2><div class="row">${mSel()}<div>Jami soni: <b>${T}</b> dona · Yozuvlar: <b>${f.length}</b></div></div></div>
+ <div class="card"><h2>Model bo’yicha jami</h2><div class="tw"><table><tr><th>Model · kod</th><th class="n">Soni</th></tr>${Object.keys(g).map(k=>`<tr><td>${esc(g[k].n)}${g[k].c?" · "+esc(g[k].c):""}</td><td class="n"><b>${g[k].q}</b></td></tr>`).join("")||`<tr><td colspan="2" class="mut">Yozuv yo’q</td></tr>`}</table></div></div>
+ ${cutSum(f)}<div class="card"><h2>Barcha kroy yozuvlari</h2>${cutTable(f,false)}</div>`}
+function cs(name){const s=S.sales.filter(x=>x.cust===name).sort((a,b)=>b.date.localeCompare(a.date)),p=S.pays.filter(x=>x.cust===name).sort((a,b)=>b.date.localeCompare(a.date)),sum=(l,g)=>l.reduce((t,x)=>t+g(x),0),sold=sum(s,x=>x.total),paid=sum(s,x=>x.paid)+sum(p,x=>x.amt),by=m=>sum(s.filter(x=>x.method===m),x=>x.total);return{s,p,sold,naqd:by("naqd"),click:by("click"),nas:by("qarz"),bal:sold-paid}}
+function cbase(){if(!S.custs.find(c=>c.id===CC))CC=S.custs.length?S.custs[0].id:null;const c=S.custs.find(x=>x.id===CC);
+ const h=`<div class="card"><h2>Mijozlar (${S.custs.length} / 10)</h2><div class="row"><label>Yangi mijoz ismi<input id="cn" autocomplete="off"></label><button class="b" data-a="addCust">Mijoz qo’shish</button></div><div id="cm" class="bad"></div><div class="row" style="margin-top:8px">${S.custs.map(x=>`<button class="b pmb ${x.id===CC?"on":""}" data-a="selC" data-id="${x.id}">${esc(x.name)}</button>`).join("")||`<span class="mut">Hali mijoz yo’q. Ismini yozib qo’shing.</span>`}</div></div>`;
+ if(!c)return h;const d=cs(c.name);
+ return h+`<div class="card" style="border-top:4px solid var(--gold)"><h2>${esc(c.name)}</h2><div class="grid"><div class="k">Jami sotuv<b>${fmt(d.sold)}</b></div><div class="k">Naqd<b class="ok">${fmt(d.naqd)}</b></div><div class="k">Click<b class="ok">${fmt(d.click)}</b></div><div class="k">Nasiya<b class="bad">${fmt(d.nas)}</b></div><div class="k">Qarz qoldig’i<b class="${d.bal>0?"bad":"ok"}">${fmt(d.bal)}</b></div></div></div>
+ <div class="card"><h2>Yangi sotuv: ${esc(c.name)}</h2><div class="row"><label>Sana<input type="date" id="sd2" value="${LD.sd2||today}"></label><label>Nima sotildi<input id="sp2"></label><label>Miqdor<input id="sq2" type="number" min="0" step="any"></label><label>Narxi (1 dona)<input id="sn2" type="number" min="0"></label><label>Nasiyada oldindan to’langan<input id="sa2" type="number" min="0"></label></div><div class="row"><button class="b" style="background:var(--ok)" data-a="addSale2" data-v="naqd">💵 Naqd</button><button class="b" data-a="addSale2" data-v="click">📲 Click</button><button class="b" style="background:var(--bad)" data-a="addSale2" data-v="qarz">🕒 Nasiya</button></div><div id="sm2" class="bad"></div><p class="mut">Mahsulot, miqdor va narxni yozib, to’lov turi tugmasini bosing.</p></div>
+ ${d.bal>0?`<div class="card"><h2>Nasiya to’lovini qabul qilish</h2><div class="row"><label>Sana<input type="date" id="pd2" value="${today}"></label><label>Summa<input id="pa2" type="number" min="0"></label><button class="b" style="background:var(--ok)" data-a="addPay2" data-v="naqd">💵 Naqd</button><button class="b" data-a="addPay2" data-v="click">📲 Click</button></div></div>`:""}
+ <div class="card"><h2>Sotuvlar tarixi</h2><div class="tw"><table><tr><th>Sana</th><th>Nima sotildi</th><th class="n">Miqdor</th><th class="n">Narx</th><th class="n">Jami</th><th>To’lov</th><th class="n">To’langan</th><th></th></tr>${d.s.map(x=>`<tr><td>${x.date}</td><td>${esc(x.prod)}</td><td class="n">${x.qty}</td><td class="n">${fmt(x.price)}</td><td class="n"><b>${fmt(x.total)}</b></td><td class="${x.method==="qarz"?"bad":"ok"}">${MT[x.method]}</td><td class="n">${fmt(x.paid)}</td><td>${del("sales",x.id)}</td></tr>`).join("")||`<tr><td colspan="8" class="mut">Sotuv yo’q</td></tr>`}</table></div></div>
+ ${d.p.length?`<div class="card"><h2>Qabul qilingan to’lovlar</h2><div class="tw"><table><tr><th>Sana</th><th class="n">Summa</th><th>Usul</th><th></th></tr>${d.p.map(x=>`<tr><td>${x.date}</td><td class="n">${fmt(x.amt)}</td><td>${MT[x.method]}</td><td>${del("pays",x.id)}</td></tr>`).join("")}</table></div></div>`:""}
+ ${!d.s.length&&!d.p.length?`<div class="card"><button class="x" data-a="del" data-k="custs" data-id="${c.id}">${armed==="custs"+c.id?"Ha, mijozni o’chir":"Mijozni o’chirish"}</button></div>`:""}`}
+function tot2(){const f=S.sales.filter(x=>inM(x.date)).sort((a,b)=>b.date.localeCompare(a.date)),sum=(l,g)=>l.reduce((t,x)=>t+g(x),0),by=m=>sum(f.filter(x=>x.method===m),x=>x.total),cr=custRows(),names=[...new Set(S.custs.map(c=>c.name).concat(f.map(x=>x.cust)))],debtAll=cr.reduce((t,c)=>t+Math.max(0,c.bal),0);
+ return `<div class="card"><h2>Umumiy savdo</h2><div class="row">${mSel()}</div><div class="grid"><div class="k">Sotuv jami<b>${fmt(sum(f,x=>x.total))}</b></div><div class="k">Naqd<b class="ok">${fmt(by("naqd"))}</b></div><div class="k">Click<b class="ok">${fmt(by("click"))}</b></div><div class="k">Nasiya<b class="bad">${fmt(by("qarz"))}</b></div><div class="k">Jami qarz (hamma vaqt)<b class="bad">${fmt(debtAll)}</b></div></div></div>
+ <div class="card"><h2>Mijozlar bo’yicha (${M})</h2><div class="tw"><table><tr><th>№</th><th>Mijoz</th><th class="n">Sotuv</th><th class="n">Naqd</th><th class="n">Click</th><th class="n">Nasiya</th><th class="n">Qarz qoldig’i</th></tr>${names.map((n,i)=>{const s=f.filter(x=>x.cust===n),b=cr.find(c=>c.name===n),m=k=>sum(s.filter(x=>x.method===k),x=>x.total);return `<tr><td>${i+1}</td><td>${esc(n)}</td><td class="n"><b>${fmt(sum(s,x=>x.total))}</b></td><td class="n">${fmt(m("naqd"))}</td><td class="n">${fmt(m("click"))}</td><td class="n">${fmt(m("qarz"))}</td><td class="n ${b&&b.bal>0?"bad":""}">${fmt(b?b.bal:0)}</td></tr>`}).join("")||`<tr><td colspan="7" class="mut">Mijoz yo’q</td></tr>`}<tr><td></td><td><b>Jami</b></td><td class="n"><b>${fmt(sum(f,x=>x.total))}</b></td><td class="n"><b>${fmt(by("naqd"))}</b></td><td class="n"><b>${fmt(by("click"))}</b></td><td class="n"><b>${fmt(by("qarz"))}</b></td><td class="n bad"><b>${fmt(debtAll)}</b></td></tr></table></div></div>
+ <div class="card"><h2>Barcha sotuvlar (${M})</h2><div class="tw"><table><tr><th>Sana</th><th>Mijoz</th><th>Nima sotildi</th><th class="n">Miqdor</th><th class="n">Jami</th><th>To’lov</th></tr>${f.map(x=>`<tr><td>${x.date}</td><td>${esc(x.cust)}</td><td>${esc(x.prod)}</td><td class="n">${x.qty}</td><td class="n">${fmt(x.total)}</td><td class="${x.method==="qarz"?"bad":"ok"}">${MT[x.method]}</td></tr>`).join("")||`<tr><td colspan="6" class="mut">Sotuv yo’q</td></tr>`}</table></div></div>`}
+function attR(){const t=S.att[D]||{},came=Object.values(t).reduce((s,v)=>s+parseFloat(v),0);
+ const lab=v=>v==null?`<span class="mut">—</span>`:`<b class="${v==="0"?"bad":v==="1"?"ok":""}">${ST[v]}</b>`;
+ return `<div class="card"><h2>Davomat (faqat ko’rish)</h2><div class="row"><label>Sana<input type="date" id="ad" value="${D}"></label><div>Ishda: <b>${came} / ${S.emp.length}</b></div></div><div class="tw"><table><tr><th>№</th><th>Xodim</th><th>Lavozim</th><th>Holati</th></tr>${S.emp.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td class="mut">${esc(e.pos)}</td><td>${lab(t[e.id])}</td></tr>`).join("")||`<tr><td colspan="4" class="mut">Xodim yo’q</td></tr>`}</table></div></div>
+ <div class="card"><h2>Oy bo’yicha ish kunlari</h2><div class="row">${mSel()}</div><div class="tw"><table><tr><th>№</th><th>Xodim</th><th class="n">Ish kuni</th></tr>${S.emp.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td class="n">${days(e.id,M)}</td></tr>`).join("")}</table></div></div>`}
+function advR(){const f=S.adv.filter(a=>inM(a.date)).sort((a,b)=>b.date.localeCompare(a.date)),T=f.reduce((s,a)=>s+a.amt,0);
+ return `<div class="card"><h2>Berilgan avanslar (faqat ko’rish)</h2><div class="row">${mSel()}<div>Jami: <b class="bad">${fmt(T)}</b></div></div><div class="tw"><table><tr><th>Sana</th><th>Xodim</th><th class="n">Summa</th><th>Izoh</th></tr>${f.map(a=>`<tr><td>${a.date}</td><td>${esc(empName(a.emp))}</td><td class="n">${fmt(a.amt)}</td><td>${esc(a.note)}</td></tr>`).join("")||`<tr><td colspan="4" class="mut">Avans yo’q</td></tr>`}</table></div></div>`}
+function expR(){const e=S.fin.filter(x=>x.type==="chiqim"),f=e.filter(x=>inM(x.date)).sort((a,b)=>b.date.localeCompare(a.date)),T=f.reduce((s,x)=>s+x.amt,0),td=e.filter(x=>x.date===today).reduce((s,x)=>s+x.amt,0);
+ return `<div class="card"><h2>Kunlik xarajatlar (faqat ko’rish)</h2><div class="row">${mSel()}<div>Bugun: <b class="bad">${fmt(td)}</b> · Oy jami: <b class="bad">${fmt(T)}</b></div></div><div class="tw"><table><tr><th>Sana</th><th>Kategoriya</th><th class="n">Summa</th><th>Izoh</th></tr>${f.map(x=>`<tr><td>${x.date}</td><td>${esc(x.cat)}</td><td class="n">${fmt(x.amt)}</td><td>${esc(x.note)}</td></tr>`).join("")||`<tr><td colspan="4" class="mut">Xarajat yo’q</td></tr>`}</table></div></div>`}
+function custRows(){const m={};S.sales.forEach(x=>{const c=m[x.cust]=m[x.cust]||{name:x.cust,sold:0,paid:0};c.sold+=x.total;c.paid+=x.paid});S.pays.forEach(p=>{const c=m[p.cust]=m[p.cust]||{name:p.cust,sold:0,paid:0};c.paid+=p.amt});return Object.values(m).map(c=>({name:c.name,sold:c.sold,paid:c.paid,bal:c.sold-c.paid})).sort((a,b)=>b.bal-a.bal)}
+function salesSheets(add){
+ add("Sotuvlar",[["Sana","Mijoz","Mahsulot","Miqdor","Narx","Jami","To’lov turi","To’langan","Qarz","Izoh"],...S.sales.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.cust,x.prod,x.qty,x.price,x.total,MT[x.method],x.paid,x.total-x.paid,x.note])]);
+ add("Mijozlar qarzi",[["Mijoz","Jami sotuv","To’langan","Qarz qoldig’i"],...custRows().map(c=>[c.name,c.sold,c.paid,c.bal])]);
+ add("Mijoz to’lovlari",[["Sana","Mijoz","Summa","Usul","Izoh"],...S.pays.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.cust,x.amt,MT[x.method],x.note])])}
+function sales(){const f=S.sales.filter(x=>inM(x.date)).sort((a,b)=>b.date.localeCompare(a.date));
+ const T=m=>f.filter(x=>x.method===m).reduce((s,x)=>s+x.total,0),tt=f.reduce((s,x)=>s+x.total,0),cs=[...new Set(S.sales.map(x=>x.cust).concat(S.pays.map(x=>x.cust)))];
+ return `<div class="card"><h2>Yangi sotuv</h2><div class="row"><label>Sana<input type="date" id="sd" value="${today}"></label><label>Mijoz<input id="sc" list="cl" autocomplete="off"></label><datalist id="cl">${cs.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label>Mahsulot<input id="sp"></label><label>Miqdor<input id="sq" type="number" min="0" step="any"></label><label>Narxi (1 dona)<input id="sn" type="number" min="0"></label><label>To’lov turi<select id="sm"><option value="naqd">Naqd</option><option value="click">Click</option><option value="qarz">Qarzga (nasiya)</option></select></label><label>Oldindan to’langan (qarzga bo’lsa)<input id="sa" type="number" min="0"></label><label>Izoh<input id="si"></label><button class="b" data-a="addSale">Sotuvni yozish</button></div></div>
+ <div class="grid"><div class="k">Sotuv jami<b>${fmt(tt)}</b></div><div class="k">Naqd<b class="ok">${fmt(T("naqd"))}</b></div><div class="k">Click<b class="ok">${fmt(T("click"))}</b></div><div class="k">Qarzga sotildi<b class="bad">${fmt(T("qarz"))}</b></div></div>
+ <div class="card"><div class="row">${mSel()}</div><div class="tw"><table><tr><th>Sana</th><th>Mijoz</th><th>Mahsulot</th><th class="n">Miqdor</th><th class="n">Narx</th><th class="n">Jami</th><th>To’lov</th><th class="n">To’langan</th><th class="n">Qarz</th><th></th></tr>${f.map(x=>`<tr><td>${x.date}</td><td>${esc(x.cust)}</td><td>${esc(x.prod)}</td><td class="n">${x.qty}</td><td class="n">${fmt(x.price)}</td><td class="n"><b>${fmt(x.total)}</b></td><td class="${x.method==="qarz"?"bad":"ok"}">${MT[x.method]}</td><td class="n">${fmt(x.paid)}</td><td class="n bad">${x.total-x.paid>0?fmt(x.total-x.paid):""}</td><td>${del("sales",x.id)}</td></tr>`).join("")||`<tr><td colspan="10" class="mut">Sotuv yo’q</td></tr>`}</table></div></div>`}
+function cust(){const ds=custRows().filter(c=>c.bal>0),T=ds.reduce((s,c)=>s+c.bal,0),h=S.pays.slice().sort((a,b)=>b.date.localeCompare(a.date));
+ return `<div class="card"><h2>Qarzdor mijozlar</h2><p class="mut">Qarzga sotilgan mahsulot uchun hali to’lamagan mijozlar. To’lov yozilguncha ro’yxatda turadi.</p><div class="tw"><table><tr><th>№</th><th>Mijoz</th><th class="n">Jami sotuv</th><th class="n">To’langan</th><th class="n">Qarz qoldig’i</th></tr>${ds.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.name)}</td><td class="n">${fmt(c.sold)}</td><td class="n">${fmt(c.paid)}</td><td class="n bad"><b>${fmt(c.bal)}</b></td></tr>`).join("")||`<tr><td colspan="5" class="mut">Qarzdor mijoz yo’q</td></tr>`}<tr><td></td><td><b>Jami</b></td><td></td><td></td><td class="n bad"><b>${fmt(T)}</b></td></tr></table></div></div>
+ <div class="card"><h2>Mijozdan to’lov qabul qilish</h2><div class="row"><label>Mijoz<select id="pc">${ds.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} — ${fmt(c.bal)}</option>`).join("")}</select></label><label>Sana<input type="date" id="pd" value="${today}"></label><label>Summa<input id="pa" type="number" min="0"></label><label>Usul<select id="pm2"><option value="naqd">Naqd</option><option value="click">Click</option></select></label><label>Izoh<input id="pn"></label><button class="b" data-a="addPay">Qabul qilish</button></div></div>
+ <div class="card"><h2>To’lovlar tarixi</h2><div class="tw"><table><tr><th>Sana</th><th>Mijoz</th><th class="n">Summa</th><th>Usul</th><th>Izoh</th><th></th></tr>${h.map(x=>`<tr><td>${x.date}</td><td>${esc(x.cust)}</td><td class="n">${fmt(x.amt)}</td><td>${MT[x.method]}</td><td>${esc(x.note)}</td><td>${del("pays",x.id)}</td></tr>`).join("")||`<tr><td colspan="6" class="mut">To’lov yo’q</td></tr>`}</table></div></div>`}
+function debtOf(id){return S.debt.filter(x=>x.emp===id).reduce((s,x)=>s+(x.kind==="tolov"?-x.amt:x.amt),0)}
+function debt(){const ds=S.emp.map(e=>({e,b:debtOf(e.id)})).filter(x=>x.b>0),T=ds.reduce((s,x)=>s+x.b,0),h=S.debt.slice().sort((a,b)=>b.date.localeCompare(a.date));
+ return `<div class="card"><h2>Qarzdorlar</h2><p class="mut">Oyligidan ko’p pul olgan xodimlar. Ro’yxat har oy ko’rinib turadi va qarz to’lanmaguncha o’chmaydi.</p><div class="tw"><table><tr><th>№</th><th>Xodim</th><th>Lavozim</th><th class="n">Qarz qoldig’i</th></tr>${ds.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.e.name)}</td><td class="mut">${esc(x.e.pos)}</td><td class="n bad"><b>${fmt(x.b)}</b></td></tr>`).join("")||`<tr><td colspan="4" class="mut">Qarzdor yo’q</td></tr>`}<tr><td></td><td><b>Jami qarz</b></td><td></td><td class="n bad"><b>${fmt(T)}</b></td></tr></table></div></div>
+ <div class="card"><h2>Qarz yozish / to’lov</h2><div class="row"><label>Xodim<select id="dx">${S.emp.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}</select></label><label>Turi<select id="dk"><option value="qarz">Qarz qo’shish</option><option value="tolov">Qarz to’landi</option></select></label><label>Sana<input type="date" id="dd" value="${today}"></label><label>Summa<input id="da" type="number" min="0"></label><label>Izoh<input id="dn"></label><button class="b" data-a="addDebt">Qo’shish</button></div></div>
+ <div class="card"><h2>Tarix</h2><div class="tw"><table><tr><th>Sana</th><th>Xodim</th><th>Turi</th><th class="n">Summa</th><th>Izoh</th><th></th></tr>${h.map(x=>`<tr><td>${x.date}</td><td>${esc(empName(x.emp))}</td><td class="${x.kind==="tolov"?"ok":"bad"}">${x.kind==="tolov"?"To’landi":"Qarz"}</td><td class="n">${fmt(x.amt)}</td><td>${esc(x.note)}</td><td>${del("debt",x.id)}</td></tr>`).join("")||`<tr><td colspan="6" class="mut">Yozuv yo’q</td></tr>`}</table></div></div>`}
+
+function set(){return `<div class="card"><h2>Excel’ga yuklab olish</h2><p class="mut">Xodimlar, davomat, kirim-chiqim, avans va tanlangan oy uchun oylik — bitta faylda.</p>
+ <div class="row">${mSel()}<button class="b g" data-a="xl">📥 Excel yuklab olish</button></div><div id="xm" class="mut"></div></div>
+ <div class="card"><h2>Oylik ish haqi hisobi</h2><div class="row"><label>Bir oyda ish kunlari soni<input id="wd" type="number" min="1" max="31" value="${WD()}"></label><button class="b" data-a="setWd">Saqlash</button></div><p class="mut">Oylik ish haqi = kunlik stavka × shu son.</p></div>
+ <div class="card"><h2>Oylik hisoblash usuli</h2><div class="row"><label>Usul<select id="md"><option value="full" ${S.mode==="days"?"":"selected"}>To’liq oylik ish haqi</option><option value="days" ${S.mode==="days"?"selected":""}>Ish kuniga qarab (kun × stavka)</option></select></label><button class="b" data-a="setMode">Saqlash</button></div></div>
+ <div class="card"><h2>Lavozimlar tartibi</h2><div class="row"><label>Yuqoridan pastga, vergul bilan<input id="od" value="${esc((S.order||DEFORD).join(", "))}"></label><button class="b" data-a="setOd">Saqlash</button></div><p class="mut">Ko’rsatilgan lavozimlar shu tartibda yuqoriga chiqadi, qolganlari pastda ism bo’yicha turadi.</p></div>`}
+
+async function exportXl(){
+ const m=$("#xm")||$("#sv");const dl={save:async o=>{const a=document.createElement("a"),u=URL.createObjectURL(new Blob([o.data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+ if(!dl){m.textContent="Bu ko’rinishda yuklab olish mavjud emas. Sahifani claude.ai’da oching.";return}
+ if(ROLE!=="admin"){const w2=XLSX.utils.book_new(),ad2=(n,r)=>XLSX.utils.book_append_sheet(w2,XLSX.utils.aoa_to_sheet(r),n);if(ROLE==="boss")salesSheets(ad2);cutSheet(ad2);try{await dl.save({filename:ROLE==="kroy"?"ADIL-GROUP-kroy.xlsx":"ADIL-GROUP-boshliq.xlsx",data:new Uint8Array(XLSX.write(w2,{type:"array",bookType:"xlsx"}))});m.textContent="Fayl tayyor."}catch(e){m.textContent=e&&e.code==="declined"?"Bekor qilindi.":"Saqlab bo’lmadi."}return}
+ const tr=k=>payRows(M).reduce((s,x)=>s+x[k],0),wb=XLSX.utils.book_new(),add=(n,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),n);
+ add("Xodimlar",[["№","Ism","Lavozim","Kunlik stavka","Oylik ish haqi"],...S.emp.map((e,i)=>[i+1,e.name,e.pos,rateOf(e,today.slice(0,7)),rateOf(e,today.slice(0,7))*WD()])]);
+ const ar=[["Sana","Xodim","Holati","Kun"]];Object.keys(S.att).sort().forEach(d=>{for(const id in S.att[d])ar.push([d,empName(id),ST[S.att[d][id]],parseFloat(S.att[d][id])])});add("Davomat",ar);
+ add("Kirim-chiqim",[["Sana","Turi","Kategoriya","Summa","Izoh"],...S.fin.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.type,x.cat,x.amt,x.note])]);
+ add("Avans",[["Sana","Xodim","Summa","Izoh"],...S.adv.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(a=>[a.date,empName(a.emp),a.amt,a.note])]);
+ add("Oylik "+M,[["Xodim","Ish kuni","Stavka","Oylik ish haqi","Hisoblandi","Avans","To’lanadi"],...payRows(M).map(x=>[x.e.name,x.d,x.r,x.r*WD(),x.g,x.a,x.n]),["Jami",tr("d"),"","",tr("g"),tr("a"),tr("n")]]);
+ const [yy,mm]=M.split("-").map(Number),nd=new Date(yy,mm,0).getDate(),pr=payRows(M);
+ const mh=["Xodim"];for(let i=1;i<=nd;i++)mh.push(i);mh.push("Jami kun");
+ add("Davomat jadvali "+M,[mh,...S.emp.map(e=>{const row=[e.name];for(let i=1;i<=nd;i++){const v=(S.att[M+"-"+pad(i)]||{})[e.id];row.push(v==null?"":parseFloat(v))}row.push(days(e.id,M));return row})]);
+ add("Umumiy oylik",[["Xodim","Lavozim","Ish kuni","Oylik ish haqi","Umumiy oyligi","Avanslar (sana: summa)","Avans jami","Qolgan oylik (beriladi)"],...pr.map(x=>[x.e.name,x.e.pos,x.d,x.r*WD(),x.g,S.adv.filter(a=>a.emp===x.e.id&&inM(a.date)).map(a=>a.date+": "+a.amt).join("; "),x.a,x.n]),["Jami","",tr("d"),"",tr("g"),"",tr("a"),tr("n")]]);
+ const fm2=S.fin.filter(x=>inM(x.date)),ki=fm2.filter(x=>x.type==="kirim").reduce((s,x)=>s+x.amt,0),ch=fm2.filter(x=>x.type==="chiqim").reduce((s,x)=>s+x.amt,0);
+ add("Bosh sahifa",[["ADIL GROUP — "+M],["Kirim",ki],["Chiqim",ch],["Balans",ki-ch],["Avanslar",tr("a")],["Jami oylik",tr("g")],["Oy oxirida beriladi",tr("n")],["Xodimlar soni",S.emp.length]]);
+ add("Qarzdorlik",[["№","Xodim","Lavozim","Qarz qoldig’i"],...S.emp.map(e=>[e,debtOf(e.id)]).filter(x=>x[1]>0).map((x,i)=>[i+1,x[0].name,x[0].pos,x[1]]),["","Jami","",S.emp.reduce((s,e)=>s+Math.max(0,debtOf(e.id)),0)]]);
+ add("Qarz tarixi",[["Sana","Xodim","Turi","Summa","Izoh"],...S.debt.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,empName(x.emp),x.kind==="tolov"?"To’landi":"Qarz",x.amt,x.note])]);
+ wb.SheetNames.unshift(wb.SheetNames.splice(wb.SheetNames.indexOf("Bosh sahifa"),1)[0]);
+ const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});
+ try{await dl.save({filename:"ADIL-GROUP-"+M+".xlsx",data:new Uint8Array(buf)});m.textContent="Fayl tayyor."}catch(e){m.textContent=e&&e.code==="declined"?"Bekor qilindi.":"Saqlab bo’lmadi."}
+}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==="tab"){tab=id;armed=null;R();if(LOADED&&!pushing)pull().then(ok=>{if(ok&&tab===id)R()});return}
+ if(a==="del"){const k=b.dataset.k;if(armed===k+id){S[k]=S[k].filter(x=>x.id!==id);armed=null;save()}else{armed=k+id;setTimeout(()=>{if(armed===k+id){armed=null;R()}},3000)}R();return}
+ if(a==="addEmp"){const n=val("en").trim();if(!n)return;S.emp.push({id:uid(),name:n,pos:val("ep").trim(),rate:+val("er")||0});sortEmp();save();R()}
+ if(a==="allIn"){S.att[D]=S.att[D]||{};S.emp.forEach(x=>S.att[D][x.id]="1");save();R()}
+ if(a==="addFin"){LD.fd=val("fd")||today;const m=+val("fa");if(!m)return;S.fin.push({id:uid(),date:val("fd")||today,type:val("ft"),cat:val("fc").trim(),amt:m,note:val("fn").trim()});save();R()}
+ if(a==="addAdv"){LD.vd=val("vd")||today;const m=+val("va");if(!m||!val("vx"))return;S.adv.push({id:uid(),date:val("vd")||today,emp:val("vx"),amt:m,note:val("vn").trim()});save();R()}
+ if(a==="xl")exportXl();
+ if(a==="addCol"){$("#kcol").insertAdjacentHTML("beforeend",colRow())}
+ if(a==="addMat"){$("#kmat").insertAdjacentHTML("beforeend",matRow())}
+ if(a==="addCut"){LD.kd=val("kd")||today;const m=val("km").replace(/\s+/g," ").trim(),cols=[...document.querySelectorAll(".kcr")].map(r=>{const sz={};let q=0;r.querySelectorAll(".ks").forEach(i=>{const v=+i.value||0;sz[i.dataset.s]=v;q+=v});return{n:r.querySelector(".kcn").value.trim(),q:q,sz:sz}}).filter(c=>c.q>0),mats=[...document.querySelectorAll(".kmr")].map(r=>({n:r.querySelector(".kmn").value.trim(),p:+r.querySelector(".kmp").value||0,u:r.querySelector(".kmu").value})).filter(x=>x.n&&x.p>0);if(!m||!cols.length){$("#km2").textContent="Model nomi va kamida bitta rang sonini kiriting.";return}cols.forEach(c=>{if(!c.n)c.n="—"});S.cuts.push({id:uid(),date:val("kd")||today,model:m,code:val("kc").trim(),who:val("kw").trim(),qty:cols.reduce((s,c)=>s+c.q,0),colors:cols,mats:mats});save();R()}
+ if(a==="setKroy"){const l=val("kl").trim(),p=val("kp");if(p&&p.length<4){$("#kmm").textContent="Parol kamida 4 belgi bo’lsin.";return}S.kroy=S.kroy||{login:"kroy",pass:"2222"};if(l)S.kroy.login=l;if(p)S.kroy.pass=p;save();$("#kmm").textContent="Saqlandi."}
+ if(a==="saveDay"&&ROLE==="kroy"){const tm=new Date(),hh=pad(tm.getHours())+":"+pad(tm.getMinutes());S.last=today+" "+hh;save();let ok=true;try{localStorage.setItem(KEY+"_bk_"+today,JSON.stringify(S))}catch(e){ok=false}const ts=S.cuts.filter(x=>x.date===today);$("#sv").textContent=(ok?"✅ Saqlandi ":"⚠️ Brauzer xotirasi yopiq, Excel’ga yuklang. ")+hh+" · Bugungi kroy: "+ts.reduce((s,x)=>s+x.qty,0)+" dona";return}
+ if(a==="saveDay"&&ROLE==="boss"){const tm=new Date(),hh=pad(tm.getHours())+":"+pad(tm.getMinutes());S.last=today+" "+hh;save();let ok=true;try{localStorage.setItem(KEY+"_bk_"+today,JSON.stringify(S))}catch(e){ok=false}const ts=S.sales.filter(x=>x.date===today);$("#sv").textContent=(ok?"✅ Saqlandi ":"⚠️ Brauzer xotirasi yopiq, Excel’ga yuklang. ")+hh+" · Bugungi sotuv: "+fmt(ts.reduce((s,x)=>s+x.total,0))+" · Qarzga: "+fmt(ts.reduce((s,x)=>s+x.total-x.paid,0));return}
+ if(a==="saveDay"){const tm=new Date(),hh=pad(tm.getHours())+":"+pad(tm.getMinutes());S.last=today+" "+hh;save();let ok=true;try{localStorage.setItem(KEY+"_bk_"+today,JSON.stringify(S))}catch(e){ok=false}
+  const t=S.att[today]||{},came=Object.values(t).reduce((s,v)=>s+parseFloat(v),0),f=S.fin.filter(x=>x.date===today),ki=f.filter(x=>x.type==="kirim").reduce((s,x)=>s+x.amt,0),ch=f.filter(x=>x.type==="chiqim").reduce((s,x)=>s+x.amt,0),av=S.adv.filter(x=>x.date===today).reduce((s,x)=>s+x.amt,0);
+  $("#sv").textContent=(ok?"✅ Saqlandi ":"⚠️ Brauzer xotirasi yopiq, Excel’ga yuklab oling. ")+hh+" · Bugun ishda: "+came+"/"+S.emp.length+" · Kirim: "+fmt(ki)+" · Chiqim: "+fmt(ch)+" · Avans: "+fmt(av)}
+ if(a==="st"){S.att[D]=S.att[D]||{};if(S.att[D][id]===b.dataset.v)delete S.att[D][id];else S.att[D][id]=b.dataset.v;save();R()}
+ if(a==="addCust"){const n=val("cn").trim();if(!n)return;if(S.custs.length>=10){$("#cm").textContent="10 ta mijoz limiti to’lgan.";return}if(S.custs.some(c=>c.name.toLowerCase()===n.toLowerCase())){$("#cm").textContent="Bu mijoz allaqachon bor.";return}const c={id:uid(),name:n};S.custs.push(c);CC=c.id;save();R()}
+ if(a==="selC"){CC=id;R()}
+ if(a==="addSale2"){LD.sd2=val("sd2")||today;const c=S.custs.find(z=>z.id===CC);if(!c)return;const q=+val("sq2"),n=+val("sn2"),mt=b.dataset.v;if(!q||!n){$("#sm2").textContent="Miqdor va narxni kiriting.";return}const tot=Math.round(q*n),pd=mt==="qarz"?Math.min(tot,Math.max(0,+val("sa2")||0)):tot;S.sales.push({id:uid(),date:val("sd2")||today,cust:c.name,prod:val("sp2").trim(),qty:q,price:n,total:tot,method:mt,paid:pd,note:""});save();R()}
+ if(a==="addPay2"){const c=S.custs.find(z=>z.id===CC),m=+val("pa2");if(!c||!m)return;S.pays.push({id:uid(),date:val("pd2")||today,cust:c.name,amt:m,method:b.dataset.v==="click"?"click":"naqd",note:""});save();R()}
+ if(a==="eye"){const i=$("#"+b.dataset.t);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁":"🙈";return}
+ if(a==="pwOpen"){$("#pwm").textContent="";$("#pw").style.display="flex";return}
+ if(a==="pwClose"){$("#pw").style.display="none";return}
+ if(a==="pwSave"){const p=val("np2");if(p.length<8){$("#pwm").textContent="Kamida 8 belgi bo’lsin.";return}SB.auth.updateUser({password:p}).then(r=>{$("#pwm").textContent=r.error?"Xato: "+r.error.message:"Parol o’zgartirildi.";if(!r.error)$("#np2").value=""});return}
+ if(a==="out"){LOADED=false;S=blank();SB.auth.signOut();ROLE="admin";tab="dash";$("#v").innerHTML="";$("#pin").value="";$("#lg").value="";$("#pe").textContent="";$("#lock").style.display="flex";return}
+ if(a==="addSale"){const c=val("sc").trim(),q=+val("sq"),n=+val("sn"),mt=val("sm");if(!c||!q||!n)return;const tot=Math.round(q*n),pd=mt==="qarz"?Math.min(tot,Math.max(0,+val("sa")||0)):tot;S.sales.push({id:uid(),date:val("sd")||today,cust:c,prod:val("sp").trim(),qty:q,price:n,total:tot,method:mt,paid:pd,note:val("si").trim()});save();R()}
+ if(a==="addPay"){const m=+val("pa"),c=val("pc");if(!m||!c)return;S.pays.push({id:uid(),date:val("pd")||today,cust:c,amt:m,method:val("pm2")==="click"?"click":"naqd",note:val("pn").trim()});save();R()}
+ if(a==="setBoss"){const l=val("bl").trim(),p=val("bp");if(p&&p.length<4){$("#bm").textContent="Parol kamida 4 belgi bo’lsin.";return}S.boss=S.boss||{login:"boshliq",pass:"1111"};if(l)S.boss.login=l;if(p)S.boss.pass=p;save();$("#bm").textContent="Saqlandi."}
+ if(a==="toDebt"){const x=payRows(M).find(z=>z.e.id===id);if(x&&x.n<0&&!S.debt.some(q=>q.src===M+":"+id)){S.debt.push({id:uid(),emp:id,date:today,amt:-x.n,kind:"qarz",note:"Oylik "+M+" dan ortiqcha olingan",src:M+":"+id});save()}R()}
+ if(a==="addDebt"){const m=+val("da");if(!m||!val("dx"))return;S.debt.push({id:uid(),emp:val("dx"),date:val("dd")||today,amt:m,kind:val("dk")==="tolov"?"tolov":"qarz",note:val("dn").trim()});save();R()}
+ if(a==="setMode"){S.mode=val("md")==="days"?"days":"full";save();R()}
+ if(a==="setOd"){S.order=val("od").split(",").map(x=>x.trim()).filter(Boolean);sortEmp();save();R()}
+ if(a==="setWd"){const n=+val("wd");if(n>=1&&n<=31){S.wd=n;save();R()}}
+ if(a==="allOut"){S.att[D]=S.att[D]||{};S.emp.forEach(x=>S.att[D][x.id]="0");save();R()}
+ if(a==="editEmp"){editId=id;R();scrollTo(0,0)}
+ if(a==="cancelEdit"){editId=null;R()}
+ if(a==="saveEmp"){const x=S.emp.find(z=>z.id===id);if(x){const n=val("xn").trim(),fm=val("xm2")||M;if(n)x.name=n;x.pos=val("xp").trim();x.rates=x.rates||[{from:"0000-00",rate:x.rate}];const r=+val("xr")||0,f=x.rates.find(q=>q.from===fm);if(f)f.rate=r;else x.rates.push({from:fm,rate:r});sortEmp();save()}editId=null;R()}
+ if(a==="setPin"){const p=val("np");$("#pm").textContent=/^\d{4,8}$/.test(p)?(S.pin=p,save(),"Kod saqlandi."):"Kod 4–8 ta raqamdan iborat bo’lsin."}
+});
+document.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.id==="mo"&&t.value){M=t.value;R()}
+ if(t.id==="ad"&&t.value){D=t.value;R()}
+ if(t.dataset.a==="att"){S.att[D]=S.att[D]||{};if(t.value==="")delete S.att[D][t.dataset.id];else S.att[D][t.dataset.id]=t.value;save()}
+});
+document.addEventListener("input",e=>{if(!e.target.classList.contains("ks"))return;let T=0;const bs={};SZ.forEach(z=>bs[z]=0);document.querySelectorAll(".kcr").forEach(r=>{let q=0;r.querySelectorAll(".ks").forEach(i=>{const v=+i.value||0;q+=v;bs[i.dataset.s]+=v});r.querySelector(".kcq").value=q||"";T+=q});const el=$("#ksum");if(el)el.innerHTML="<b>Jami: "+T+" dona</b> · "+SZ.map(z=>z+": "+bs[z]).join(" · ")});
+async function unlock(){const lg=val("lg").trim().toLowerCase(),p=val("pin");if(!lg||!p){$("#pe").textContent="Login va parolni kiriting";return}
+ $("#pe").textContent="Tekshirilmoqda...";
+ const r=await SB.auth.signInWithPassword({email:lg+"@adilgroup.invalid",password:p});
+ if(r.error){$("#pe").textContent="Login yoki parol noto\u2019g\u2019ri";$("#pin").value="";return}
+ await enter()}
+async function enter(){const g=await SB.auth.getUser(),u=g.data&&g.data.user;if(!u)return;
+ const pr=await SB.from("profiles").select("role").eq("user_id",u.id).single();
+ if(pr.error||!pr.data){$("#pe").textContent="Bu akkauntga rol berilmagan";await SB.auth.signOut();return}
+ ROLE=pr.data.role;
+ if(!(await pull())){$("#pe").textContent="Ma\u2019lumotni yuklab bo\u2019lmadi. Internetni tekshiring.";return}
+ LOADED=true;tab=ROLE==="boss"?"tot2":ROLE==="kroy"?"kroy":"dash";$("#lock").style.display="none";$("#pe").textContent="";$("#pin").value="";R()}
+$("#go").onclick=unlock;$("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+const sh=()=>{document.documentElement.style.setProperty("--hh",$("#top").offsetHeight+"px")};sh();addEventListener("resize",sh);
+navR();
+$("#lg").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+SB.auth.getSession().then(r=>{if(r.data&&r.data.session)enter()});
+</script>
+</body>
+</html>
