@@ -78,12 +78,12 @@ const SB=supabase.createClient("https://rccerxpqvwuchkfnkwhj.supabase.co","eyJhb
 const WKEYS={admin:["emp_pub","emp_pay","att","fin_in","fin_out","adv","debt"],boss:["sales"],kroy:["cuts"]};
 let LOADED=false,pushing=false,again=false,sent={},ver={};
 const LD={};
-function blank(){return{emp:[],att:{},fin:[],adv:[],debt:[],sales:[],pays:[],custs:[],cuts:[],order:null,wd:26,mode:"full"}}
+function blank(){return{emp:[],att:{},fin:[],adv:[],debt:[],sales:[],pays:[],custs:[],cuts:[],order:null,wd:26,mode:"full",wh:8}}
 const hm=()=>{const t=new Date();return pad(t.getHours())+":"+pad(t.getMinutes())};
-function docsOut(){const rt={};S.emp.forEach(e=>{rt[e.id]={rate:e.rate,rates:e.rates||null}});return{emp_pub:{emp:S.emp.map(e=>({id:e.id,name:e.name,pos:e.pos})),order:S.order||null},emp_pay:{rates:rt,wd:S.wd||26,mode:S.mode||"full"},att:S.att,fin_in:S.fin.filter(x=>x.type==="kirim"),fin_out:S.fin.filter(x=>x.type!=="kirim"),adv:S.adv,debt:S.debt,sales:{custs:S.custs,sales:S.sales,pays:S.pays},cuts:S.cuts}}
+function docsOut(){const rt={};S.emp.forEach(e=>{rt[e.id]={rate:e.rate,rates:e.rates||null}});return{emp_pub:{emp:S.emp.map(e=>({id:e.id,name:e.name,pos:e.pos})),order:S.order||null},emp_pay:{rates:rt,wd:S.wd||26,mode:S.mode||"full",wh:S.wh||8},att:S.att,fin_in:S.fin.filter(x=>x.type==="kirim"),fin_out:S.fin.filter(x=>x.type!=="kirim"),adv:S.adv,debt:S.debt,sales:{custs:S.custs,sales:S.sales,pays:S.pays},cuts:S.cuts}}
 function applyDocs(rows){const d={};sent={};ver={};rows.forEach(r=>{d[r.key]=r.data;ver[r.key]=r.updated_at});const n=blank();
  if(d.emp_pub){n.emp=(d.emp_pub.emp||[]).map(e=>({...e}));n.order=d.emp_pub.order||null}
- if(d.emp_pay){const p=d.emp_pay.rates||{};n.emp.forEach(e=>{const q=p[e.id];if(q){e.rate=q.rate;if(q.rates)e.rates=q.rates}});n.wd=d.emp_pay.wd||26;n.mode=d.emp_pay.mode||"full"}
+ if(d.emp_pay){const p=d.emp_pay.rates||{};n.emp.forEach(e=>{const q=p[e.id];if(q){e.rate=q.rate;if(q.rates)e.rates=q.rates}});n.wd=d.emp_pay.wd||26;n.mode=d.emp_pay.mode||"full";n.wh=d.emp_pay.wh||8}
  if(d.att)n.att=d.att;n.fin=(d.fin_in||[]).concat(d.fin_out||[]);if(d.adv)n.adv=d.adv;if(d.debt)n.debt=d.debt;
  if(d.sales){n.custs=d.sales.custs||[];n.sales=d.sales.sales||[];n.pays=d.sales.pays||[]}
  if(d.cuts)n.cuts=d.cuts;
@@ -103,6 +103,12 @@ function save(){push()}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Math.round(n).toLocaleString("ru-RU")+" so’m";
 const WD=()=>S.wd||26;
+const WH=()=>S.wh||8;
+let editH=null;
+const isPart=v=>v!=null&&v!=="1"&&v!=="0";
+const hrs=v=>+(parseFloat(v)*WH()).toFixed(1);
+const lbl=v=>v==="1"?"Keldi":v==="0"?"Kelmadi":isPart(v)?"Yarim ("+hrs(v)+" soat)":"";
+function hEdit(id,v){return `<input id="hh" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="${isPart(v)?hrs(v):""}" placeholder="soat" style="width:84px"> soat <button class="b g" data-a="hOk" data-id="${id}">OK</button> <button class="b" data-a="hNo" data-id="${id}" style="background:transparent;color:var(--ink);border:1px solid var(--line)">Bekor</button>`}
 const DEFORD=["boshliq","boshqaruvchi","taminotchi","bichuvchi","tikuvchi","oshpaz"];
 const nz=s=>String(s||"").toLowerCase().replace(/bichivchi/g,"bichuvchi").replace(/boshqruvchi/g,"boshqaruvchi").replace(/['’ʻ`‘]/g,"");
 function sortEmp(){const o=(S.order||DEFORD).map(nz).filter(Boolean);const rk=e=>{const p=nz(e.pos),i=o.findIndex(k=>p.includes(k));return i<0?99:i};S.emp.sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name))}
@@ -114,7 +120,7 @@ const inM=d=>(d||"").slice(0,7)===M;
 const del=(k,id)=>`<button class="x" data-a="del" data-k="${k}" data-id="${id}">${armed===k+id?"Ha, o’chir":"×"}</button>`;
 const mSel=()=>`<label>Oy<input type="month" id="mo" value="${M}"></label>`;
 
-function days(eid,m){let t=0;for(const d in S.att){if(d.slice(0,7)===m){const v=S.att[d][eid];if(v!=null)t+=parseFloat(v)}}return t}
+function days(eid,m){let t=0;for(const d in S.att){if(d.slice(0,7)===m){const v=S.att[d][eid];if(v!=null)t+=parseFloat(v)}}return +t.toFixed(4)}
 function advSum(eid,m){return S.adv.filter(a=>a.emp===eid&&a.date.slice(0,7)===m).reduce((s,a)=>s+a.amt,0)}
 function rateOf(e,m){const r=(e.rates||[{from:"0000-00",rate:e.rate}]).filter(x=>x.from<=m).sort((a,b)=>a.from.localeCompare(b.from));return r.length?r[r.length-1].rate:e.rate}
 function payRows(m){return S.emp.map(e=>{const d=days(e.id,m),r=rateOf(e,m),g=S.mode==="days"?d*r:r*WD(),a=advSum(e.id,m);return{e,d,r,g,a,n:g-a}})}
@@ -127,7 +133,7 @@ function R(){navR();$("#v").innerHTML=({dash,emp,att,fin,adv,pay,tot,debt,sales,
 
 function dash(){
  const f=S.fin.filter(x=>inM(x.date)),ki=f.filter(x=>x.type==="kirim").reduce((s,x)=>s+x.amt,0),ch=f.filter(x=>x.type==="chiqim").reduce((s,x)=>s+x.amt,0);
- const av=S.adv.filter(a=>inM(a.date)).reduce((s,a)=>s+a.amt,0),t=S.att[today]||{},came=Object.values(t).reduce((s,v)=>s+parseFloat(v),0);
+ const av=S.adv.filter(a=>inM(a.date)).reduce((s,a)=>s+a.amt,0),t=S.att[today]||{},came=+Object.values(t).reduce((s,v)=>s+parseFloat(v),0).toFixed(1);
  return `<div class="card"><div class="row">${mSel()}</div></div><div class="grid">
  <div class="k">Kirim<b class="ok">${fmt(ki)}</b></div><div class="k">Chiqim<b class="bad">${fmt(ch)}</b></div>
  <div class="k">Balans<b>${fmt(ki-ch)}</b></div><div class="k">Avanslar<b>${fmt(av)}</b></div>
@@ -141,7 +147,7 @@ function emp(){const ed=S.emp.find(x=>x.id===editId);return (ed?`<div class="car
 
 function att(){const t=S.att[D]||{};return `<div class="card"><h2>Kunlik davomat</h2><div class="row"><label>Sana<input type="date" id="ad" value="${D}"></label>
  <button class="b g" data-a="allIn">Hammasi keldi</button><button class="b" style="background:var(--bad)" data-a="allOut">Hammasi kelmadi</button></div><div class="tw"><table><tr><th>№</th><th>Xodim</th><th>Lavozim</th><th>Holati</th></tr>
- ${S.emp.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td class="mut">${esc(e.pos)}</td><td>${[["1","Keldi","var(--ok)"],["0.5","Yarim","var(--gold)"],["0","Kelmadi","var(--bad)"]].map(s=>`<button class="b" data-a="st" data-id="${e.id}" data-v="${s[0]}" style="margin-right:4px;${t[e.id]===s[0]?"background:"+s[2]:"background:transparent;color:var(--ink);border:1px solid var(--line)"}">${s[1]}</button>`).join("")}</td></tr>`).join("")||`<tr><td colspan="4" class="mut">Avval xodim qo’shing</td></tr>`}</table></div></div>`}
+ ${S.emp.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td class="mut">${esc(e.pos)}</td><td>${editH===e.id?hEdit(e.id,t[e.id]):[["1","Keldi","var(--ok)"],["0.5","Yarim","var(--gold)"],["0","Kelmadi","var(--bad)"]].map(s=>`<button class="b" data-a="st" data-id="${e.id}" data-v="${s[0]}" style="margin-right:4px;${(t[e.id]===s[0]||(s[0]==="0.5"&&isPart(t[e.id])))?"background:"+s[2]:"background:transparent;color:var(--ink);border:1px solid var(--line)"}">${s[0]==="0.5"&&isPart(t[e.id])?"Yarim · "+hrs(t[e.id])+" s":s[1]}</button>`).join("")}</td></tr>`).join("")||`<tr><td colspan="4" class="mut">Avval xodim qo’shing</td></tr>`}</table></div></div>`}
 
 function fin(){const f=S.fin.filter(x=>inM(x.date)).sort((a,b)=>b.date.localeCompare(a.date)),ki=f.filter(x=>x.type==="kirim").reduce((s,x)=>s+x.amt,0),ch=f.filter(x=>x.type==="chiqim").reduce((s,x)=>s+x.amt,0);
  return `<div class="card"><h2>Kirim / chiqim qo’shish</h2><div class="row"><label>Sana<input type="date" id="fd" value="${LD.fd||today}"></label>
@@ -163,7 +169,7 @@ function pay(){const r=payRows(M),T=k=>r.reduce((s,x)=>s+x[k],0);
  return `<div class="card"><h2>Oylik hisob-kitob</h2><div class="row">${mSel()}</div><div class="tw"><table><tr><th>№</th><th>Xodim</th><th class="n">Ish kuni</th><th class="n">Stavka</th><th class="n">Oylik ish haqi</th><th class="n">Hisoblandi</th><th class="n">Avans</th><th class="n">To’lanadi</th></tr>
  ${r.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.e.name)}</td><td class="n">${x.d}</td><td class="n">${fmt(x.r)}</td><td class="n">${fmt(x.r*WD())}</td><td class="n">${fmt(x.g)}</td><td class="n">${fmt(x.a)}</td><td class="n"><b class="${x.n<0?"bad":"ok"}">${fmt(x.n)}</b></td></tr>`).join("")||`<tr><td colspan="8" class="mut">Xodim yo’q</td></tr>`}
  <tr><td></td><td><b>Jami</b></td><td class="n"><b>${T("d")}</b></td><td></td><td></td><td class="n"><b>${fmt(T("g"))}</b></td><td class="n"><b>${fmt(T("a"))}</b></td><td class="n"><b>${fmt(T("n"))}</b></td></tr></table></div>
- <p class="mut">Keldi = 1 kun, Yarim kun = 0.5, Kelmadi = 0. ${S.mode==="days"?"Hisoblandi = ish kuni × kunlik stavka.":"Hisoblandi = to’liq oylik ish haqi."} Oylik ish haqi = kunlik stavka × ${WD()} kun (Sozlamalar’da o’zgartiriladi).</p></div>`}
+ <p class="mut">Keldi = 1 kun, Yarim = soat ÷ ${WH()}, Kelmadi = 0. ${S.mode==="days"?"Hisoblandi = ish kuni × kunlik stavka.":"Hisoblandi = to’liq oylik ish haqi."} Oylik ish haqi = kunlik stavka × ${WD()} kun (Sozlamalar’da o’zgartiriladi).</p></div>`}
 
 function tot(){const r=payRows(M),T=k=>r.reduce((s,x)=>s+x[k],0);
  const head=`<div class="card"><h2>Umumiy oylik</h2><div class="row">${mSel()}</div><p class="mut">Har bir xodim: umumiy oylik, undan ayriladigan avanslar va qolgan oylik. Eng pastda jami hisob.</p></div>`;
@@ -212,8 +218,8 @@ function tot2(){const f=S.sales.filter(x=>inM(x.date)).sort((a,b)=>b.date.locale
  return `<div class="card"><h2>Umumiy savdo</h2><div class="row">${mSel()}</div><div class="grid"><div class="k">Sotuv jami<b>${fmt(sum(f,x=>x.total))}</b></div><div class="k">Naqd<b class="ok">${fmt(by("naqd"))}</b></div><div class="k">Click<b class="ok">${fmt(by("click"))}</b></div><div class="k">Nasiya<b class="bad">${fmt(by("qarz"))}</b></div><div class="k">Jami qarz (hamma vaqt)<b class="bad">${fmt(debtAll)}</b></div></div></div>
  <div class="card"><h2>Mijozlar bo’yicha (${M})</h2><div class="tw"><table><tr><th>№</th><th>Mijoz</th><th class="n">Sotuv</th><th class="n">Naqd</th><th class="n">Click</th><th class="n">Nasiya</th><th class="n">Qarz qoldig’i</th></tr>${names.map((n,i)=>{const s=f.filter(x=>x.cust===n),b=cr.find(c=>c.name===n),m=k=>sum(s.filter(x=>x.method===k),x=>x.total);return `<tr><td>${i+1}</td><td>${esc(n)}</td><td class="n"><b>${fmt(sum(s,x=>x.total))}</b></td><td class="n">${fmt(m("naqd"))}</td><td class="n">${fmt(m("click"))}</td><td class="n">${fmt(m("qarz"))}</td><td class="n ${b&&b.bal>0?"bad":""}">${fmt(b?b.bal:0)}</td></tr>`}).join("")||`<tr><td colspan="7" class="mut">Mijoz yo’q</td></tr>`}<tr><td></td><td><b>Jami</b></td><td class="n"><b>${fmt(sum(f,x=>x.total))}</b></td><td class="n"><b>${fmt(by("naqd"))}</b></td><td class="n"><b>${fmt(by("click"))}</b></td><td class="n"><b>${fmt(by("qarz"))}</b></td><td class="n bad"><b>${fmt(debtAll)}</b></td></tr></table></div></div>
  <div class="card"><h2>Barcha sotuvlar (${M})</h2><div class="tw"><table><tr><th>Sana</th><th>Mijoz</th><th>Nima sotildi</th><th class="n">Miqdor</th><th class="n">Jami</th><th>To’lov</th></tr>${f.map(x=>`<tr><td>${x.date}</td><td>${esc(x.cust)}</td><td>${esc(x.prod)}</td><td class="n">${x.qty}</td><td class="n">${fmt(x.total)}</td><td class="${x.method==="qarz"?"bad":"ok"}">${MT[x.method]}</td></tr>`).join("")||`<tr><td colspan="6" class="mut">Sotuv yo’q</td></tr>`}</table></div></div>`}
-function attR(){const t=S.att[D]||{},came=Object.values(t).reduce((s,v)=>s+parseFloat(v),0);
- const lab=v=>v==null?`<span class="mut">—</span>`:`<b class="${v==="0"?"bad":v==="1"?"ok":""}">${ST[v]}</b>`;
+function attR(){const t=S.att[D]||{},came=+Object.values(t).reduce((s,v)=>s+parseFloat(v),0).toFixed(1);
+ const lab=v=>v==null?`<span class="mut">—</span>`:`<b class="${v==="0"?"bad":v==="1"?"ok":""}">${lbl(v)}</b>`;
  return `<div class="card"><h2>Davomat (faqat ko’rish)</h2><div class="row"><label>Sana<input type="date" id="ad" value="${D}"></label><div>Ishda: <b>${came} / ${S.emp.length}</b></div></div><div class="tw"><table><tr><th>№</th><th>Xodim</th><th>Lavozim</th><th>Holati</th></tr>${S.emp.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td class="mut">${esc(e.pos)}</td><td>${lab(t[e.id])}</td></tr>`).join("")||`<tr><td colspan="4" class="mut">Xodim yo’q</td></tr>`}</table></div></div>
  <div class="card"><h2>Oy bo’yicha ish kunlari</h2><div class="row">${mSel()}</div><div class="tw"><table><tr><th>№</th><th>Xodim</th><th class="n">Ish kuni</th></tr>${S.emp.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td class="n">${days(e.id,M)}</td></tr>`).join("")}</table></div></div>`}
 function advR(){const f=S.adv.filter(a=>inM(a.date)).sort((a,b)=>b.date.localeCompare(a.date)),T=f.reduce((s,a)=>s+a.amt,0);
@@ -243,6 +249,7 @@ function debt(){const ds=S.emp.map(e=>({e,b:debtOf(e.id)})).filter(x=>x.b>0),T=d
 function set(){return `<div class="card"><h2>Excel’ga yuklab olish</h2><p class="mut">Xodimlar, davomat, kirim-chiqim, avans va tanlangan oy uchun oylik — bitta faylda.</p>
  <div class="row">${mSel()}<button class="b g" data-a="xl">📥 Excel yuklab olish</button></div><div id="xm" class="mut"></div></div>
  <div class="card"><h2>Oylik ish haqi hisobi</h2><div class="row"><label>Bir oyda ish kunlari soni<input id="wd" type="number" min="1" max="31" value="${WD()}"></label><button class="b" data-a="setWd">Saqlash</button></div><p class="mut">Oylik ish haqi = kunlik stavka × shu son.</p></div>
+ <div class="card"><h2>Kunlik ish soati</h2><div class="row"><label>Bir kunda necha soat<input id="wh" type="number" min="1" max="24" step="0.5" value="${WH()}"></label><button class="b" data-a="setWh">Saqlash</button></div><p class="mut">Yarim kunga kiritilgan soat shu songa bo’linib, kun hisobiga o’tadi (masalan 4 soat ÷ ${WH()} = ${+(4/WH()).toFixed(2)} kun).</p></div>
  <div class="card"><h2>Oylik hisoblash usuli</h2><div class="row"><label>Usul<select id="md"><option value="full" ${S.mode==="days"?"":"selected"}>To’liq oylik ish haqi</option><option value="days" ${S.mode==="days"?"selected":""}>Ish kuniga qarab (kun × stavka)</option></select></label><button class="b" data-a="setMode">Saqlash</button></div></div>
  <div class="card"><h2>Lavozimlar tartibi</h2><div class="row"><label>Yuqoridan pastga, vergul bilan<input id="od" value="${esc((S.order||DEFORD).join(", "))}"></label><button class="b" data-a="setOd">Saqlash</button></div><p class="mut">Ko’rsatilgan lavozimlar shu tartibda yuqoriga chiqadi, qolganlari pastda ism bo’yicha turadi.</p></div>`}
 
@@ -252,7 +259,7 @@ async function exportXl(){
  if(ROLE!=="admin"){const w2=XLSX.utils.book_new(),ad2=(n,r)=>XLSX.utils.book_append_sheet(w2,XLSX.utils.aoa_to_sheet(r),n);if(ROLE==="boss")salesSheets(ad2);cutSheet(ad2);try{await dl.save({filename:ROLE==="kroy"?"ADIL-GROUP-kroy.xlsx":"ADIL-GROUP-boshliq.xlsx",data:new Uint8Array(XLSX.write(w2,{type:"array",bookType:"xlsx"}))});m.textContent="Fayl tayyor."}catch(e){m.textContent=e&&e.code==="declined"?"Bekor qilindi.":"Saqlab bo’lmadi."}return}
  const tr=k=>payRows(M).reduce((s,x)=>s+x[k],0),wb=XLSX.utils.book_new(),add=(n,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),n);
  add("Xodimlar",[["№","Ism","Lavozim","Kunlik stavka","Oylik ish haqi"],...S.emp.map((e,i)=>[i+1,e.name,e.pos,rateOf(e,today.slice(0,7)),rateOf(e,today.slice(0,7))*WD()])]);
- const ar=[["Sana","Xodim","Holati","Kun"]];Object.keys(S.att).sort().forEach(d=>{for(const id in S.att[d])ar.push([d,empName(id),ST[S.att[d][id]],parseFloat(S.att[d][id])])});add("Davomat",ar);
+ const ar=[["Sana","Xodim","Holati","Kun"]];Object.keys(S.att).sort().forEach(d=>{for(const id in S.att[d])ar.push([d,empName(id),lbl(S.att[d][id]),parseFloat(S.att[d][id])])});add("Davomat",ar);
  add("Kirim-chiqim",[["Sana","Turi","Kategoriya","Summa","Izoh"],...S.fin.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.type,x.cat,x.amt,x.note])]);
  add("Avans",[["Sana","Xodim","Summa","Izoh"],...S.adv.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(a=>[a.date,empName(a.emp),a.amt,a.note])]);
  add("Oylik "+M,[["Xodim","Ish kuni","Stavka","Oylik ish haqi","Hisoblandi","Avans","To’lanadi"],...payRows(M).map(x=>[x.e.name,x.d,x.r,x.r*WD(),x.g,x.a,x.n]),["Jami",tr("d"),"","",tr("g"),tr("a"),tr("n")]]);
@@ -285,9 +292,11 @@ document.addEventListener("click",e=>{
  if(a==="saveDay"&&ROLE==="kroy"){const tm=new Date(),hh=pad(tm.getHours())+":"+pad(tm.getMinutes());S.last=today+" "+hh;save();let ok=true;try{localStorage.setItem(KEY+"_bk_"+today,JSON.stringify(S))}catch(e){ok=false}const ts=S.cuts.filter(x=>x.date===today);$("#sv").textContent=(ok?"✅ Saqlandi ":"⚠️ Brauzer xotirasi yopiq, Excel’ga yuklang. ")+hh+" · Bugungi kroy: "+ts.reduce((s,x)=>s+x.qty,0)+" dona";return}
  if(a==="saveDay"&&ROLE==="boss"){const tm=new Date(),hh=pad(tm.getHours())+":"+pad(tm.getMinutes());S.last=today+" "+hh;save();let ok=true;try{localStorage.setItem(KEY+"_bk_"+today,JSON.stringify(S))}catch(e){ok=false}const ts=S.sales.filter(x=>x.date===today);$("#sv").textContent=(ok?"✅ Saqlandi ":"⚠️ Brauzer xotirasi yopiq, Excel’ga yuklang. ")+hh+" · Bugungi sotuv: "+fmt(ts.reduce((s,x)=>s+x.total,0))+" · Qarzga: "+fmt(ts.reduce((s,x)=>s+x.total-x.paid,0));return}
  if(a==="saveDay"){const tm=new Date(),hh=pad(tm.getHours())+":"+pad(tm.getMinutes());S.last=today+" "+hh;save();let ok=true;try{localStorage.setItem(KEY+"_bk_"+today,JSON.stringify(S))}catch(e){ok=false}
-  const t=S.att[today]||{},came=Object.values(t).reduce((s,v)=>s+parseFloat(v),0),f=S.fin.filter(x=>x.date===today),ki=f.filter(x=>x.type==="kirim").reduce((s,x)=>s+x.amt,0),ch=f.filter(x=>x.type==="chiqim").reduce((s,x)=>s+x.amt,0),av=S.adv.filter(x=>x.date===today).reduce((s,x)=>s+x.amt,0);
+  const t=S.att[today]||{},came=+Object.values(t).reduce((s,v)=>s+parseFloat(v),0).toFixed(1),f=S.fin.filter(x=>x.date===today),ki=f.filter(x=>x.type==="kirim").reduce((s,x)=>s+x.amt,0),ch=f.filter(x=>x.type==="chiqim").reduce((s,x)=>s+x.amt,0),av=S.adv.filter(x=>x.date===today).reduce((s,x)=>s+x.amt,0);
   $("#sv").textContent=(ok?"✅ Saqlandi ":"⚠️ Brauzer xotirasi yopiq, Excel’ga yuklab oling. ")+hh+" · Bugun ishda: "+came+"/"+S.emp.length+" · Kirim: "+fmt(ki)+" · Chiqim: "+fmt(ch)+" · Avans: "+fmt(av)}
- if(a==="st"){S.att[D]=S.att[D]||{};if(S.att[D][id]===b.dataset.v)delete S.att[D][id];else S.att[D][id]=b.dataset.v;save();R()}
+ if(a==="hOk"){const h=+val("hh");if(!(h>0&&h<=24)){alert("Soatni to\u2019g\u2019ri kiriting (0 dan 24 gacha)");return}S.att[D]=S.att[D]||{};S.att[D][id]=String(+(h/WH()).toFixed(4));editH=null;save();R();return}
+ if(a==="hNo"){editH=null;R();return}
+ if(a==="st"){if(b.dataset.v==="0.5"){editH=id;R();const hi=$("#hh");if(hi){hi.focus();hi.select()}return}editH=null;S.att[D]=S.att[D]||{};if(S.att[D][id]===b.dataset.v)delete S.att[D][id];else S.att[D][id]=b.dataset.v;save();R()}
  if(a==="addCust"){const n=val("cn").trim();if(!n)return;if(S.custs.length>=10){$("#cm").textContent="10 ta mijoz limiti to’lgan.";return}if(S.custs.some(c=>c.name.toLowerCase()===n.toLowerCase())){$("#cm").textContent="Bu mijoz allaqachon bor.";return}const c={id:uid(),name:n};S.custs.push(c);CC=c.id;save();R()}
  if(a==="selC"){CC=id;R()}
  if(a==="addSale2"){LD.sd2=val("sd2")||today;const c=S.custs.find(z=>z.id===CC);if(!c)return;const q=+val("sq2"),n=+val("sn2"),mt=b.dataset.v;if(!q||!n){$("#sm2").textContent="Miqdor va narxni kiriting.";return}const tot=Math.round(q*n),pd=mt==="qarz"?Math.min(tot,Math.max(0,+val("sa2")||0)):tot;S.sales.push({id:uid(),date:val("sd2")||today,cust:c.name,prod:val("sp2").trim(),qty:q,price:n,total:tot,method:mt,paid:pd,note:""});save();R()}
@@ -304,6 +313,7 @@ document.addEventListener("click",e=>{
  if(a==="addDebt"){const m=+val("da");if(!m||!val("dx"))return;S.debt.push({id:uid(),emp:val("dx"),date:val("dd")||today,amt:m,kind:val("dk")==="tolov"?"tolov":"qarz",note:val("dn").trim()});save();R()}
  if(a==="setMode"){S.mode=val("md")==="days"?"days":"full";save();R()}
  if(a==="setOd"){S.order=val("od").split(",").map(x=>x.trim()).filter(Boolean);sortEmp();save();R()}
+ if(a==="setWh"){const n=+val("wh");if(n>=1&&n<=24){S.wh=n;save();R()}}
  if(a==="setWd"){const n=+val("wd");if(n>=1&&n<=31){S.wd=n;save();R()}}
  if(a==="allOut"){S.att[D]=S.att[D]||{};S.emp.forEach(x=>S.att[D][x.id]="0");save();R()}
  if(a==="editEmp"){editId=id;R();scrollTo(0,0)}
