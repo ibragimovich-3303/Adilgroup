@@ -39,6 +39,28 @@ button.b{background:var(--acc);color:#fff;border:0;padding:9px 14px;border-radiu
 button.g{background:var(--gold);color:#fff}
 button.pmb{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer;padding:6px;line-height:1}
+#lock{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#2f46b3,#16245c 60%,#0d1638);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px;overflow:auto}
+#lcard{background:var(--card);color:var(--ink);border-radius:16px;max-width:320px;width:100%;overflow:hidden;border-top:4px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center;animation:rise .7s .1s both}
+#lvid{display:block;width:100%;height:96px;background:#16245c}
+#lbody{padding:14px 18px 16px}
+#lbody h1{font:700 20px Georgia,serif;letter-spacing:3px;margin:0 0 2px}
+#lbody .lsub{font-size:12px;color:var(--mut);margin-bottom:10px}
+#lbody input{display:block;width:100%;text-align:left;font-size:14px;letter-spacing:0;padding:8px 10px;margin:0}
+#lbody #lg{margin-bottom:6px}
+#lbody .pw{position:relative;margin-bottom:8px}
+#lbody .pw input{padding-right:40px}
+#lbody .eye{right:2px;font-size:17px}
+#lbody #go{width:100%;padding:8px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#intro{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 40%,#2b3f9e,#0d1638);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:opacity .6s,visibility .6s}
+#intro.hide{opacity:0;visibility:hidden}
+#ithread{stroke-dasharray:1;stroke-dashoffset:1;animation:idraw 1.7s ease-out forwards}
+@keyframes idraw{to{stroke-dashoffset:0}}
+#itext{font:700 30px Georgia,serif;opacity:0;animation:ifade 1s 1.2s forwards}
+#isub{font-size:13px;opacity:0;letter-spacing:2px;margin-top:6px;animation:ifade2 .8s 1.9s forwards}
+@keyframes ifade{from{opacity:0;letter-spacing:16px}to{opacity:1;letter-spacing:5px}}
+@keyframes ifade2{to{opacity:.8}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
 button.pmb.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 button.x{background:transparent;color:var(--bad);border:1px solid var(--bad);padding:3px 8px;border-radius:6px;cursor:pointer;font:inherit}
 .tw{overflow-x:auto}
@@ -50,15 +72,19 @@ td.n,th.n{text-align:right}
 .k{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px}
 .k b{display:block;font-size:19px;margin-top:4px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
-#lock{position:fixed;inset:0;background:linear-gradient(135deg,#16245c,#2b3f9e);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
-#lock div{background:var(--card);padding:26px;border-radius:14px;text-align:center;max-width:300px;width:100%;border-top:4px solid var(--gold)}
-#lock h1{font:700 22px Georgia,serif;letter-spacing:3px;margin:0 0 4px}
-#lock input{text-align:center;font-size:22px;letter-spacing:8px;margin:14px 0 10px}
 </style>
 </head>
 <body>
 <div id="pw" style="display:none;position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:320px;width:100%"><h2>Parolni o’zgartirish</h2><label class="mut">Yangi parol (kamida 8 belgi)<span style="position:relative;display:block"><input id="np2" type="password" autocomplete="new-password" style="padding-right:46px"><button type="button" class="eye" data-a="eye" data-t="np2" aria-label="Parolni ko’rsatish">👁</button></span></label><div class="row" style="margin-top:10px"><button class="b" data-a="pwSave">Saqlash</button><button class="x" data-a="pwClose">Bekor qilish</button></div><div id="pwm" class="mut"></div></div></div>
-<div id="lock"><div><div style="font-size:34px">🧵</div><h1>ADIL GROUP</h1><div class="mut">Login va parolni kiriting</div><input id="lg" placeholder="Login" autocomplete="off" style="margin-top:12px;font-size:16px;letter-spacing:1px"><div style="position:relative"><input id="pin" type="password" maxlength="64" autocomplete="off" style="padding-right:46px"><button type="button" class="eye" data-a="eye" data-t="pin" aria-label="Parolni ko’rsatish">👁</button></div><button class="b" id="go" style="width:100%">Kirish</button><div id="pe" class="bad" style="margin-top:8px;min-height:20px"></div></div></div>
+<div id="intro"><svg viewBox="0 0 320 130" width="340" style="max-width:86vw" aria-hidden="true"><path id="ithread" d="M10 95 C 60 15, 110 145, 160 65 S 260 15, 310 85" fill="none" stroke="#e0b04f" stroke-width="3" stroke-linecap="round" pathLength="1"/><circle r="6" fill="#fff"><animateMotion dur="1.7s" fill="freeze" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#ithread"/></animateMotion></circle></svg><div id="itext">ADIL GROUP</div><div id="isub">TEXTIL FABRIKA BOSHQARUVI</div></div>
+<div id="lock"><div id="lcard"><svg id="lvid" viewBox="0 0 320 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="lg1" x1="0" x2="1"><stop offset="0" stop-color="#2b3f9e"/><stop offset="1" stop-color="#16245c"/></linearGradient></defs>
+<rect width="320" height="96" fill="url(#lg1)"/>
+<g stroke="#e0b04f" stroke-width="2" opacity=".5"><line x1="20" y1="0" x2="20" y2="96"><animate attributeName="opacity" values="1;.2;1" dur="2s" repeatCount="indefinite"/></line><line x1="52" y1="0" x2="52" y2="96"><animate attributeName="opacity" values=".2;1;.2" dur="2s" repeatCount="indefinite"/></line><line x1="84" y1="0" x2="84" y2="96"><animate attributeName="opacity" values="1;.2;1" dur="2s" repeatCount="indefinite"/></line><line x1="116" y1="0" x2="116" y2="96"><animate attributeName="opacity" values=".2;1;.2" dur="2s" repeatCount="indefinite"/></line><line x1="148" y1="0" x2="148" y2="96"><animate attributeName="opacity" values="1;.2;1" dur="2s" repeatCount="indefinite"/></line><line x1="180" y1="0" x2="180" y2="96"><animate attributeName="opacity" values=".2;1;.2" dur="2s" repeatCount="indefinite"/></line><line x1="212" y1="0" x2="212" y2="96"><animate attributeName="opacity" values="1;.2;1" dur="2s" repeatCount="indefinite"/></line><line x1="244" y1="0" x2="244" y2="96"><animate attributeName="opacity" values=".2;1;.2" dur="2s" repeatCount="indefinite"/></line><line x1="276" y1="0" x2="276" y2="96"><animate attributeName="opacity" values="1;.2;1" dur="2s" repeatCount="indefinite"/></line><line x1="308" y1="0" x2="308" y2="96"><animate attributeName="opacity" values=".2;1;.2" dur="2s" repeatCount="indefinite"/></line></g>
+<g fill="#fff" opacity=".16"><rect x="0" y="14" width="320" height="5"/><rect x="0" y="30" width="320" height="5"/><rect x="0" y="62" width="320" height="5"/></g>
+<g><animateTransform attributeName="transform" type="translate" values="-40 0;340 0;-40 0" dur="6s" repeatCount="indefinite"/><line x1="-16" y1="48" x2="-340" y2="48" stroke="#e0b04f" stroke-width="2.5" opacity=".7"/><ellipse cx="0" cy="48" rx="17" ry="6" fill="#e0b04f"/><ellipse cx="-3" cy="46.5" rx="9" ry="2" fill="#fff" opacity=".5"/></g>
+<text x="160" y="86" text-anchor="middle" fill="#fff" opacity=".85" font-size="10" letter-spacing="3" font-family="Georgia,serif">KROY · TIKUV · TAYYOR MAHSULOT</text>
+</svg><div id="lbody"><h1>ADIL GROUP</h1><div class="lsub">Textil fabrika boshqaruvi</div><input id="lg" placeholder="Login" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="pw"><input id="pin" type="password" maxlength="64" autocomplete="off" placeholder="Parol"><button type="button" class="eye" data-a="eye" data-t="pin" aria-label="Parolni ko’rsatish">👁</button></div><button class="b" id="go">Kirish</button><div id="pe" class="bad" style="margin-top:6px;min-height:18px;font-size:13px"></div></div></div></div>
 <div id="top"><header><div><h1>🧵 ADIL GROUP</h1><small>Textil fabrika boshqaruvi</small></div><button class="x" data-a="pwOpen" style="left:10px;right:auto;color:#fff;border-color:#fff">🔑 Parol</button><button class="x" data-a="out" style="color:#fff;border-color:#fff">🔒 Chiqish</button></header>
 </div>
 <div id="wrap"><nav id="nav"></nav>
@@ -338,8 +364,10 @@ async function enter(){const g=await SB.auth.getUser(),u=g.data&&g.data.user;if(
  if(pr.error||!pr.data){$("#pe").textContent="Bu akkauntga rol berilmagan";await SB.auth.signOut();return}
  ROLE=pr.data.role;
  if(!(await pull())){$("#pe").textContent="Ma\u2019lumotni yuklab bo\u2019lmadi. Internetni tekshiring.";return}
- LOADED=true;tab=ROLE==="boss"?"tot2":ROLE==="kroy"?"kroy":"dash";$("#lock").style.display="none";$("#pe").textContent="";$("#pin").value="";R()}
+ LOADED=true;tab=ROLE==="boss"?"tot2":ROLE==="kroy"?"kroy":"dash";$("#lock").style.display="none";hideIntro();$("#pe").textContent="";$("#pin").value="";R()}
 $("#go").onclick=unlock;$("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+function hideIntro(){const i=$("#intro");if(i)i.classList.add("hide")}
+setTimeout(hideIntro,3000);$("#intro").onclick=hideIntro;
 const sh=()=>{document.documentElement.style.setProperty("--hh",$("#top").offsetHeight+"px")};sh();addEventListener("resize",sh);
 navR();
 $("#lg").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
