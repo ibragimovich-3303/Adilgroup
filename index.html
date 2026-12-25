@@ -147,6 +147,15 @@ td.n,th.n{text-align:right}
 .k b{display:block;font-size:19px;margin-top:4px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
 .galg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.gi{position:relative;text-align:center;font-size:14px}.gi img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:pointer}.gi .crx{position:absolute;top:4px;right:4px;padding:2px 8px}.gpv{max-width:160px;max-height:200px;border-radius:8px;margin-top:8px}
+.hx{position:fixed;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card);color:var(--ink);border-left:4px solid var(--gold);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:left .3s ease-in,top .3s ease-in,width .3s ease-in,height .3s ease-in,opacity .3s ease-in,filter .3s ease-in,border-radius .3s,box-shadow .3s;font:600 15px system-ui;overflow:hidden;pointer-events:none}
+.hx.go{border-radius:0;box-shadow:0 30px 90px rgba(0,0,0,.45);border-left-width:0;opacity:0;filter:blur(10px)}
+.hx svg{width:30px;height:30px;color:var(--acc);transition:transform .3s ease-in}
+.hx.go svg{transform:scale(2.6)}
+.hx span{transition:opacity .2s}.hx.go span{opacity:0}
+.hx.rv{transition:left .3s ease-out,top .3s ease-out,width .3s ease-out,height .3s ease-out,opacity .3s ease-out,filter .3s ease-out,border-radius .3s,box-shadow .3s}.hx.rv svg{transition:transform .3s ease-out}
+.hx.out{opacity:0;transition:opacity .3s ease-out}
+#v.hxo .htile,#v.hxo .hbrand{filter:blur(2px) brightness(.85);transform:scale(.97);transition:filter .2s,transform .2s}
+#v.zin{animation:zin .28s ease-out}@keyframes zin{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -549,6 +558,17 @@ async function exportXl(){
  try{await dl.save({filename:"ADIL-GROUP-"+M+".xlsx",data:new Uint8Array(buf)});m.textContent="Fayl tayyor."}catch(e){m.textContent=e&&e.code==="declined"?"Bekor qilindi.":"Saqlab bo’lmadi."}
 }
 
+let HXB=0;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".htile");if(!b||b.__go||HXB)return;if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;e.stopPropagation();e.preventDefault();HXB=1;
+ const r=b.getBoundingClientRect(),o=document.createElement("div"),v=$("#v");o.className="hx";o.innerHTML=b.innerHTML;
+ Object.assign(o.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.appendChild(o);v.classList.add("hxo");
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add("go");Object.assign(o.style,{left:"0px",top:"0px",width:innerWidth+"px",height:innerHeight+"px"})}));
+ setTimeout(()=>{b.__go=1;b.click();v.classList.remove("hxo");v.classList.add("zin");o.classList.add("out");setTimeout(()=>{o.remove();v.classList.remove("zin");HXB=0},200)},140)},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="back"]');if(!b||b.__go||HXB||MH||PH()===false)return;if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const id=tab;e.stopPropagation();e.preventDefault();HXB=1;b.__go=1;b.click();
+ let n=0;const iv=setInterval(()=>{const t=document.querySelector('.htile[data-id="'+id+'"]');if(!t&&++n<40)return;clearInterval(iv);if(!t){HXB=0;return}
+  const r=t.getBoundingClientRect(),o=document.createElement("div");o.className="hx go rv";o.innerHTML=t.innerHTML;o.style.cssText="left:0;top:0;width:"+innerWidth+"px;height:"+innerHeight+"px";t.style.visibility="hidden";document.body.appendChild(o);o.offsetWidth;
+  o.classList.remove("go");Object.assign(o.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
+  setTimeout(()=>{o.remove();const t2=document.querySelector('.htile[data-id="'+id+'"]');if(t2)t2.style.visibility="";t.style.visibility="";HXB=0},330)},16)},true);
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
  if(a==="back"){if(history.state&&history.state.s)history.back();else{MH=true;R();scrollTo(0,0)}return}
