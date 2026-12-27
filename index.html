@@ -5,7 +5,7 @@
 <title>ADIL GROUP — Fabrika boshqaruvi</title>
 <meta name="robots" content="noindex"><meta name="claude:search" content="ADIL GROUP is a small management app for a textile factory. It records daily worker attendance, income and expenses, salary advances and monthly salaries, and exports everything to Excel. It is protected by a login and password and styled like woven fabric in indigo and gold.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://rccerxpqvwuchkfnkwhj.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{--hbg:#ffffff;--hink:#16245c;--hbd:rgba(22,36,92,.38);--hbtn:rgba(22,36,92,.07);--sw:64px;--bg:#f7f8fc;--card:#ffffff;--ink:#1d2340;--mut:#6b6f85;--acc:#1f3a8a;--gold:#b8892b;--ok:#1d7a4d;--bad:#b3362f;--line:#e4e8f2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -623,7 +623,7 @@ function set(){return `<div class="card"><h2>Excel’ga yuklab olish</h2><p clas
 async function exportXl(){
  const m=$("#xm")||$("#sv");const dl={save:async o=>{const a=document.createElement("a"),u=URL.createObjectURL(new Blob([o.data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
  if(!dl){m.textContent="Bu ko’rinishda yuklab olish mavjud emas. Sahifani claude.ai’da oching.";return}
- if(typeof XLSX==="undefined"){m.textContent="Excel moduli yuklanmagan. Internetni tekshirib, sahifani yangilang.";return}
+ if(typeof XLSX==="undefined"){m.textContent="Excel tayyorlanmoqda...";try{await new Promise((ok,no)=>{const x=document.createElement("script");x.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.appendChild(x)})}catch(e){m.textContent="Excel moduli yuklanmadi. Internetni tekshirib, qayta bosing.";return}m.textContent=""}
  if(ROLE!=="admin"){const w2=XLSX.utils.book_new(),ad2=(n,r)=>XLSX.utils.book_append_sheet(w2,XLSX.utils.aoa_to_sheet(r),n);if(ROLE==="boss")salesSheets(ad2);cutSheet(ad2);try{await dl.save({filename:ROLE==="kroy"?"ADIL-GROUP-kroy.xlsx":"ADIL-GROUP-boshliq.xlsx",data:new Uint8Array(XLSX.write(w2,{type:"array",bookType:"xlsx"}))});m.textContent="Fayl tayyor."}catch(e){m.textContent=e&&e.code==="declined"?"Bekor qilindi.":"Saqlab bo’lmadi."}return}
  const tr=k=>+payRows(M).reduce((s,x)=>s+x[k],0).toFixed(4),wb=XLSX.utils.book_new(),add=(n,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),n);
  add("Xodimlar",[["№","Ism","Lavozim","Kunlik stavka","Oylik ish haqi","Ishdan ketgan"],...S.emp.map((e,i)=>[i+1,e.name,e.pos,rateOf(e,today.slice(0,7)),rateOf(e,today.slice(0,7))*WD(),e.left||""])]);
@@ -792,12 +792,12 @@ async function enter0(){const g=await SB.auth.getUser(),u=g.data&&g.data.user;if
  if(!(await pull())){$("#pe").textContent="Ma\u2019lumotni yuklab bo\u2019lmadi. Internetni tekshiring.";return}
  MH=true;LOADED=true;tab=ROLE==="boss"?"tot2":ROLE==="kroy"?"kroy":"dash";$("#lock").style.display="none";hideIntro();$("#pe").textContent="";$("#pin").value="";R();if(dirty)push()}
 $("#lg").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#pin").focus()}});$("#go").onclick=unlock;$("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
-function hideIntro(){const i=$("#intro");if(i)i.classList.add("hide")}
+function hideIntro(){const i=$("#intro");if(i&&!i.classList.contains("hide")){i.classList.add("hide");setTimeout(()=>{i.style.display="none"},650)}}
 addEventListener("popstate",()=>{ntHide();["ed","cf","pw","mc","mr","gv"].forEach(x=>$("#"+x).style.display="none");finId=null;$("#fe").style.display="none";advId=null;$("#ae").style.display="none";$("#ca").style.display="none";if(!MH){MH=true;R();scrollTo(0,0)}});matchMedia("(max-width:759px)").addEventListener("change",()=>{if(LOADED)R()});
 (function(){const r=document.documentElement,sys=()=>matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
  try{const t=localStorage.getItem("adil_theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t)}catch(e){}
  document.querySelectorAll(".thm").forEach(bt=>bt.onclick=()=>{const cur=r.getAttribute("data-theme")||sys(),n=cur==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("adil_theme",n)}catch(e){}})})();
-setTimeout(hideIntro,5800);$("#intro").onclick=hideIntro;
+try{$("#intro").getAnimations({subtree:true}).forEach(a=>{a.playbackRate=2})}catch(e){}setTimeout(hideIntro,2200);$("#intro").onclick=hideIntro;
 const sh=()=>{document.documentElement.style.setProperty("--hh",$("#top").offsetHeight+"px")};sh();addEventListener("resize",sh);
 navR();
 SB.auth.getSession().then(r=>{if(r.data&&r.data.session)enter()});
